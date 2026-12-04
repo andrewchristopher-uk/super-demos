@@ -1,0 +1,5 @@
+Payment logos for the Demos page.
+Badges (mastercard, amex, applepay, googlepay, paypal): Shopify's payment_icons, github.com/activemerchant/payment_icons, MIT licence.
+Visa wordmark and the single-colour marks (apple, *-white): Simple Icons 16.39.0, simpleicons.org, CC0. Visa badge = Simple Icons wordmark on a white card.
+cards.svg = visa + mastercard + amex badges in a row.
+Use of each mark is still subject to the brand owner's guidelines.
