@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<script>
+/* Demos page: when this demo plays inside another page, it never scrolls that page */
+if (window.parent !== window) (() => {
+  const focus = HTMLElement.prototype.focus;
+  HTMLElement.prototype.focus = function (o) { return focus.call(this, Object.assign({}, o, { preventScroll: true })); };
+  Element.prototype.scrollIntoView = function () {};
+})();
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=375,initial-scale=1">
+<title>Recurring Payments demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Figtree:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Recurring Payments, built in HTML from the subscription screen on superpayments.com/gb/recurring-payments
+   (Pro Plan, £32.99 a month, card ending 1432), with the card fields of the embedded checkout in Web Payments Nova (6950:16788).
+   No Figma frame for this flow was found. Drawn at 375 x 766 under the page's 44px status bar */
+:root{--ink:#1e0032;--muted:#66627f;--soft:#9794aa;--grey:#f5f4f7;--line:#e6e4ec;--chip:#efeaf9;--tint:#f9f7fd;--green:#1b5e20;--greenbg:#e3f4e4;--ease:cubic-bezier(.2,.8,.2,1)}
+html,body{margin:0;height:100%;overflow:hidden;background:#000}
+*{box-sizing:border-box}
+#scr{position:absolute;left:0;top:0;width:375px;height:766px;overflow:hidden;transform-origin:0 0;background:#fff;font-family:Poppins,system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+.a{position:absolute}
+.mh{left:0;top:0;width:375px;height:56px;background:#000;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 18px;font-family:Figtree,system-ui,sans-serif;z-index:6}
+.mh b{font-weight:700;font-size:17.6px;letter-spacing:1.2px;text-transform:uppercase}
+.mh span{display:flex;align-items:center;gap:5px;font-weight:500;font-size:10px}
+.mh svg{width:14px;height:14px}
+.pg{position:absolute;left:0;top:56px;width:375px;height:710px;background:#fff;overflow:hidden;opacity:0;transition:opacity .15s ease;z-index:0}
+.pg.on{opacity:1;z-index:1;transition:opacity .22s ease .14s}
+#veil{position:absolute;left:0;top:56px;width:375px;height:710px;background:#fff;opacity:0;transition:opacity .22s ease;z-index:8;pointer-events:none}
+#veil.on{opacity:1}
+.top{position:absolute;left:0;top:0;width:375px;height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;font:600 18px/26px Poppins;box-shadow:0 1px 0 var(--line)}
+.top u{font:400 13px/20px Poppins;color:var(--muted)}
+.plan{position:absolute;left:24px;top:88px;width:327px;height:78px;border-radius:16px;box-shadow:inset 0 0 0 1px #c8c6d4;padding:14px 18px}
+.plan b{display:block;font:600 16px/24px Poppins}
+.plan span{font:400 15px/22px Poppins}
+.lb{position:absolute;left:24px;font:400 14px/20px Poppins}
+.fd{position:absolute;left:24px;width:327px;height:50px;border-radius:8px;box-shadow:inset 0 0 0 1px #c8c6d4;display:flex;align-items:center;padding:0 14px;font:400 15px/22px Poppins;white-space:nowrap;overflow:hidden}
+.fd.foc{box-shadow:inset 0 0 0 2px var(--ink)}
+.fd>img{margin-left:auto;flex:none}
+.caret{display:inline-block;width:1.5px;height:18px;background:var(--ink);margin-left:1px;vertical-align:-4px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.nb{position:absolute;left:24px;top:470px;width:327px;border-radius:16px;background:var(--tint);padding:16px}
+.nb p{margin:0 0 14px;font:400 13px/20px Poppins;color:var(--muted)}
+.btn{height:56px;border-radius:16px;background:var(--ink);color:#fff;display:grid;place-items:center;font:600 16px/24px Poppins}
+.spin{width:20px;height:20px;border-radius:50%;border:2.5px solid rgba(255,255,255,.3);border-top-color:#fff;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* Subscribed */
+.ok{position:absolute;left:24px;top:40px;width:28px;height:28px}
+.ty{position:absolute;left:24px;top:84px;margin:0;font:600 24px/32px Poppins}
+.tyd{position:absolute;left:24px;top:120px;width:327px;margin:0;font:400 14px/21px Poppins;color:var(--muted)}
+.ph{position:absolute;left:24px;top:200px;font:600 16px/24px Poppins}
+#list{position:absolute;left:24px;top:236px;width:327px;border-radius:16px;background:var(--grey);padding:0 16px}
+.rw{display:flex;align-items:center;gap:12px;height:66px;border-top:1px solid var(--line);overflow:hidden;transition:height .45s var(--ease),opacity .35s ease .1s}
+.rw:first-child{border-top:0}
+.rw.new{height:0;opacity:0}
+.rw div{flex:1;font:600 14px/20px Poppins}
+.rw small{display:block;font:400 12px/16px Poppins;color:var(--muted)}
+.rw b{font:600 14px/20px Poppins}
+.rw em{font-style:normal;font:600 11px/16px Poppins;color:var(--green);background:var(--greenbg);border-radius:6px;padding:2px 8px}
+/* The phone's notification each time a payment is taken */
+.nf{position:absolute;left:10px;top:8px;width:355px;border-radius:20px;background:#fff;box-shadow:0 8px 24px rgba(30,0,50,.22);padding:12px 14px;display:flex;gap:12px;z-index:7;transform:translateY(-130%);transition:transform .5s var(--ease)}
+.nf.on{transform:none}
+.nf i{width:38px;height:38px;border-radius:9px;background:var(--ink);display:grid;place-items:center;flex:none}
+.nf i img{width:30px}
+.nf div{flex:1;font:400 13px/18px Poppins}
+.nf small{display:flex;justify-content:space-between;font:400 11px/16px Poppins;color:var(--muted)}
+.nf b{display:block;font:600 14px/20px Poppins}
+#tap{position:absolute;z-index:9;left:187px;top:400px;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:rgba(48,215,209,.32);box-shadow:inset 0 0 0 2px rgba(28,180,175,.5);opacity:0;transform:scale(.6);transition:opacity .2s,transform .25s,left .55s cubic-bezier(.45,0,.2,1),top .55s cubic-bezier(.45,0,.2,1);pointer-events:none}
+#tap.on{opacity:1;transform:scale(1)}
+#tap.press{animation:press .45s ease}
+@keyframes press{40%{transform:scale(.8)}100%{transform:scale(1)}}
+body.ff *{transition:none!important}
+</style>
+</head>
+<body>
+<div id="scr">
+ <div class="a mh"><b>Harts of Stur</b><span><svg viewBox="0 0 256 256" fill="#fff" aria-hidden="true"><path d="M208,80H176V56a48,48,0,0,0-96,0V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80ZM96,56a32,32,0,0,1,64,0V80H96ZM208,208H48V96H208V208Z"/></svg>Secure Checkout</span></div>
+
+ <section class="pg on" id="sub">
+  <div class="top">Place order<u>Cancel</u></div>
+  <div class="plan"><b>Pro Plan</b><span>£32.99/month</span></div>
+  <span class="lb" style="top:192px">Name on card</span><div class="fd" id="fName" style="top:216px"><span class="grow"></span><img src="portal/ic-name.png" alt="" style="height:14px"></div>
+  <span class="lb" style="top:282px">Card number</span><div class="fd" id="fNum" style="top:306px"><span class="grow"></span><img src="portal/brand/cards.svg" alt="" style="height:16px"></div>
+  <span class="lb" style="top:372px">Expiry date</span><span class="lb" style="top:372px;left:194px">Security code</span>
+  <div class="fd" id="fExp" style="top:396px;width:157px"><span class="grow"></span><img src="portal/ic-exp.png" alt="" style="height:15px"></div>
+  <div class="fd" id="fCvc" style="top:396px;left:194px;width:157px"><span class="grow"></span><img src="portal/ic-cvc.png" alt="" style="height:15px"></div>
+  <div class="nb"><p>We’ll use these details to take your monthly payment. You can pause or cancel anytime from your account.</p><div class="btn" id="go">Confirm and subscribe</div></div>
+ </section>
+
+ <section class="pg" id="done">
+  <svg class="ok" viewBox="0 0 28 28" fill="none" stroke="#1e0032" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="14" r="12.5"/><path d="m9 14.5 3.3 3.3L19 11"/></svg>
+  <h2 class="ty">You’re subscribed</h2>
+  <p class="tyd" id="next"></p>
+  <div class="ph">Your payments</div>
+  <div id="list"></div>
+ </section>
+
+ <div class="nf" id="nf"><i><img src="portal/wordmark.svg" alt="super."></i><div><small><span>Super</span><span>now</span></small><b>Your payment has been made</b>£32.99 has been debited from card ending in 1432</div></div>
+ <div id="veil"></div>
+ <div id="tap"></div>
+</div>
+<script src="portal/engine.js"></script>
+<script>
+(() => {
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const SCR = $('#scr'), TAP = $('#tap'), NF = $('#nf'), LIST = $('#list');
+  const V = { fName: 'Sam Taylor', fNum: '4929 1302 7744 1432', fExp: '05 / 29', fCvc: '662' };
+  // The first payment is today, then one on the same day each month
+  const M = [['3 December 2026', '3 January'], ['3 January 2027', '3 February'], ['3 February 2027', '3 March']];
+  let k = 1;
+  const fit = () => { k = innerWidth / 375; SCR.style.transform = `scale(${k})`; };
+  addEventListener('resize', fit); fit();
+  const at = (el, fx = .5, fy = .5) => { const r = el.getBoundingClientRect(), c = SCR.getBoundingClientRect(); return [(r.left - c.left + r.width * fx) / k, (r.top - c.top + r.height * fy) / k]; };
+  const put = (x, y) => { if (!TAP.classList.contains('on')) { TAP.style.transition = 'none'; TAP.style.left = x + 'px'; TAP.style.top = y + 'px'; TAP.offsetWidth; TAP.style.transition = ''; TAP.classList.add('on'); } else { TAP.style.left = x + 'px'; TAP.style.top = y + 'px'; } };
+  const tap = (sel, fx, fy) => put(...at($(sel), fx, fy));
+  const press = () => { TAP.classList.remove('press'); TAP.offsetWidth; TAP.classList.add('press'); };
+  const lift = () => TAP.classList.remove('on', 'press');
+  const page = id => $$('.pg').forEach(p => p.classList.toggle('on', p.id === id));
+  let tt = null;
+  const type = (id, ms) => { clearTimeout(tt); $$('.fd').forEach(f => f.classList.toggle('foc', f.id === id)); const g = $('#' + id + ' .grow'), text = V[id]; let i = 0; const s = () => { g.innerHTML = text.slice(0, i) + '<i class="caret"></i>'; if (i++ < text.length) tt = setTimeout(s, ms); }; s(); };
+  const set = id => () => { clearTimeout(tt); $('#' + id + ' .grow').textContent = V[id]; };
+  const fill = () => { clearTimeout(tt); Object.keys(V).forEach(id => $('#' + id + ' .grow').textContent = V[id]); $$('.fd').forEach(f => f.classList.remove('foc')); };
+  const next = n => $('#next').textContent = `We’ve taken £32.99 today. We’ll take your next payment on ${M[n][1]}.`;
+  const row = (n, isNew) => { const r = document.createElement('div'); r.className = 'rw' + (isNew ? ' new' : ''); r.innerHTML = `<div>${M[n][0]}<small>Pro Plan</small></div><b>£32.99</b><em>Paid</em>`; LIST.prepend(r); if (isNew) { r.offsetWidth; r.classList.remove('new'); } };
+  // Each month: the notification drops in, and the payment joins the list
+  const month = n => [
+    [() => NF.classList.add('on'), 1300],
+    [() => { row(n, true); next(n); }, 1500],
+    [() => NF.classList.remove('on'), 1100],
+  ];
+  const reset = () => {
+    clearTimeout(tt); page('sub'); $('#veil').classList.remove('on'); NF.classList.remove('on'); lift();
+    $$('.fd .grow').forEach(g => g.textContent = ''); $$('.fd').forEach(f => f.classList.remove('foc'));
+    $('#go').textContent = 'Confirm and subscribe'; LIST.innerHTML = ''; row(0); next(0);
+  };
+  const STEPS = [
+    [reset, 1400],
+    [() => tap('#fName', .3), 550],
+    [() => { press(); type('fName', 50); }, 50 * 10 + 250],
+    [() => { set('fName')(); tap('#fNum', .3); }, 450],
+    [() => { press(); type('fNum', 38); }, 38 * 19 + 250],
+    [() => { set('fNum')(); tap('#fExp', .3); }, 450],
+    [() => { press(); type('fExp', 60); }, 60 * 7 + 150],
+    [() => { set('fExp')(); tap('#fCvc', .3); }, 400],
+    [() => { press(); type('fCvc', 90); }, 90 * 3 + 300],
+    [() => { fill(); tap('#go'); }, 650],
+    [() => press(), 400],
+    [() => { lift(); $('#go').innerHTML = '<i class="spin"></i>'; }, 1100],
+    [() => page('done'), 2800],
+    ...month(1), [() => {}, 400],
+    ...month(2), [() => {}, 1800],
+    [() => $('#veil').classList.add('on'), 260],
+  ];
+  // The steps: the customer saves their card to subscribe, the first payment is taken, then one each month
+  const GROUPS = STEPS.map((s, n) => n < 12 ? 0 : n < 13 ? 1 : 2);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { reset(); page('done'); row(1); row(2); next(2); TAP.style.display = 'none'; return; }
+  Player(STEPS, GROUPS, { still: () => [TAP, NF, ...$$('.pg')], settle: () => { fill(); lift(); NF.classList.remove('on'); } });
+})();
+</script>
+</body>
+</html>

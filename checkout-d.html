@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<script>
+/* Demos page: when this demo plays inside another page, it never scrolls that page */
+if (window.parent !== window) (() => {
+  const focus = HTMLElement.prototype.focus;
+  HTMLElement.prototype.focus = function (o) { return focus.call(this, Object.assign({}, o, { preventScroll: true })); };
+})();
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Checkout, desktop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Figtree:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Checkout on a computer, for Try it yourself. The same journey as the phone prototype: a new customer pays by card and saves their info
+   for 1-Click, then on their next visit logs in with a code and pays with a saved payment method.
+   The Super payment component is built from Web Payments Nova, "Payment component" 6738:22539 (default 6737:22398, saved payment methods 6737:22258);
+   the shop, figures and copy match the phone prototype */
+:root{--bg:#f2f2f2;--card:#e8e9eb;--line:#dadada;--navy:#0e273d;--teal:#06b6b3;--text:#0e1c2b;--ink:#1e0032;--muted:#66627f;--soft:#9794aa;--sline:#e6e4ec;--chip:#efeaf9;--purple:#5c4bbc;--green:#1b5e20;--mint:#dff6f2}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:Poppins,system-ui,sans-serif;color:var(--text);-webkit-font-smoothing:antialiased}
+.mh{height:72px;background:#000;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 max(32px,calc((100% - 1120px)/2));font-family:Figtree,system-ui,sans-serif}
+.mh b{font-weight:700;font-size:22px;letter-spacing:1.6px;text-transform:uppercase}
+.mh span{display:flex;align-items:center;gap:8px;font-weight:500;font-size:14px}
+.mh svg{width:18px;height:18px}
+.wrap{max-width:1120px;margin:0 auto;padding:32px 32px 64px;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:40px;align-items:start}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr) 300px;gap:24px;padding:24px}}
+.blk{background:#fff;border-radius:4px;padding:18px 20px;margin-bottom:12px}
+.row{display:flex;align-items:flex-start;gap:14px}
+.row svg{width:22px;height:22px;flex:none;margin-top:2px}
+.row b{display:block;font:600 15px/22px Poppins}
+.row span{font:400 13px/20px Poppins;color:#3b4a58}
+.row .ed{margin-left:auto;width:20px;height:20px}
+.steps{display:flex;align-items:center;gap:12px;margin:24px 0 18px;font:400 13px/20px Poppins}
+.steps .ck{width:24px;height:24px;border-radius:50%;background:var(--teal);display:grid;place-items:center}
+.steps .ck svg{width:14px;height:14px}
+.steps u{color:var(--text)}
+.steps .ar{flex:1;height:1px;background:var(--text);max-width:80px;position:relative}
+.steps .ar:after{content:"";position:absolute;right:0;top:-3px;width:6px;height:6px;border-top:1px solid var(--text);border-right:1px solid var(--text);transform:rotate(45deg)}
+.steps .n3{width:24px;height:24px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:600}
+.sel{display:flex;align-items:center;gap:12px;font:500 16px/24px Poppins;margin-bottom:12px}
+.sel svg{width:22px;height:22px}
+.sel:after{content:"";flex:1;height:1px;background:var(--line)}
+/* Super's payment component */
+.sup{background:#fff;border-radius:8px;box-shadow:inset 0 0 0 2px var(--navy);padding:20px 24px 24px;color:var(--ink)}
+.sh{display:flex;align-items:center;gap:12px;font:500 16px/24px Poppins;margin-bottom:16px}
+.sh .rd{width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--ink);display:grid;place-items:center}
+.sh .rd:after{content:"";width:12px;height:12px;border-radius:50%;background:var(--ink)}
+.sh .bdg{margin-left:auto;height:26px;padding:0 6px;border-radius:5px;background:var(--ink);display:grid;place-items:center}
+.sh .bdg img{height:13px}
+.st{font:600 16px/24px Poppins;margin:20px 0 10px;display:flex;align-items:center;gap:6px}
+.st svg{width:15px;height:15px;color:var(--purple)}
+.op{border-radius:14px;box-shadow:inset 0 0 0 1px #c8c6d4;padding:14px 16px;margin-bottom:8px;background:#fff}
+.op .t{display:flex;align-items:center;gap:10px;font:600 15px/22px Poppins}
+.op .t svg{width:20px;height:20px;flex:none}
+.op .t .r{margin-left:auto;width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 1.5px #c8c6d4;flex:none}
+.op .t em{font-style:normal;font:600 11px/16px Poppins;color:#fff;background:var(--purple);border-radius:5px;padding:2px 6px;margin-left:auto}
+.op .t em+.r{margin-left:10px}
+.op .s{margin:2px 0 0 30px;font:400 13px/19px Poppins}
+.op .s .pill{display:inline-block;background:var(--mint);border-radius:6px;padding:2px 8px;margin-top:4px}
+.op.on{box-shadow:inset 0 0 0 2px var(--ink)}
+.op.on .t .r{box-shadow:none;background:var(--ink);display:grid;place-items:center}
+.op.on .t .r:after{content:"";width:9px;height:5px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:translateY(-1px) rotate(-45deg)}
+.flds{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px;margin-top:14px}
+.flds .w{grid-column:1/-1}
+.lb{display:block;font:400 14px/20px Poppins;margin-bottom:6px}
+.fd{height:48px;border-radius:8px;box-shadow:inset 0 0 0 1px #c8c6d4;display:flex;align-items:center;padding:0 14px;font:400 15px/22px Poppins;cursor:text}
+.fd.foc{box-shadow:inset 0 0 0 2px var(--ink)}
+.fd img{margin-left:auto;height:16px}
+.caret{display:inline-block;width:1.5px;height:18px;background:var(--ink);margin-left:1px;vertical-align:-4px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.save{margin-top:14px;border-radius:14px;background:#f8f6fd;padding:18px;display:grid;grid-template-columns:1fr 80px;gap:4px 16px}
+.save h3{margin:0;font:600 16px/24px Poppins}
+.save h3 i{display:block;font-style:normal;color:var(--purple)}
+.save p{margin:6px 0 12px;font:400 13px/20px Poppins;color:var(--muted)}
+.save img{width:80px;grid-row:1/3;grid-column:2}
+.save .mob{grid-column:1/-1;display:flex;gap:10px}
+.save .cc{width:96px;height:48px;border-radius:8px;box-shadow:inset 0 0 0 1px #c8c6d4;display:flex;align-items:center;justify-content:center;font:400 15px/22px Poppins;background:#fff}
+.save .fd{flex:1;background:#fff}
+.legal{grid-column:1/-1;margin-top:10px;font:400 12px/18px Poppins;color:var(--muted)}
+.legal u{color:var(--muted)}
+.saved{margin-top:14px;border-radius:14px;background:var(--mint);padding:14px 16px;display:none;gap:10px;font:600 15px/22px Poppins;color:#0b6b5f}
+.saved small{display:block;font:400 13px/18px Poppins;color:#0b6b5f}
+.saved small b{color:var(--purple)}
+.saved svg{width:18px;height:18px;flex:none;margin-top:2px}
+.opt{display:flex;gap:10px;margin-top:14px;font:400 13px/19px Poppins}
+.opt i{width:18px;height:18px;border-radius:4px;box-shadow:inset 0 0 0 1.5px var(--ink);flex:none;display:grid;place-items:center;margin-top:1px}
+.opt i:after{content:"";width:8px;height:4px;border-left:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:translateY(-1px) rotate(-45deg)}
+.wb{display:flex;justify-content:space-between;align-items:center;font:600 16px/24px Poppins;margin-bottom:12px}
+.wb u{font:500 13px/20px Poppins}
+.applied{display:flex;align-items:center;gap:10px;border-radius:12px;background:var(--mint);padding:12px 14px;font:600 16px/24px Poppins;color:#0b6b5f;margin-bottom:6px}
+.applied svg{width:20px;height:20px}
+.addm{margin-top:10px;font:600 14px/20px Poppins;color:var(--purple)}
+.code h3{margin:0 0 6px;font:600 18px/26px Poppins}
+.code p{margin:0 0 14px;font:400 14px/21px Poppins;color:var(--muted)}
+.digs{display:flex;gap:10px}
+.dg{width:48px;height:56px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--sline);display:grid;place-items:center;font:600 22px/28px Poppins;cursor:text;background:#fff}
+.dg.foc{box-shadow:inset 0 0 0 2px var(--ink)}
+.place{margin-top:20px;height:56px;border-radius:4px;background:var(--navy);color:#fff;display:grid;place-items:center;font:500 17px/24px Poppins;cursor:pointer}
+.spin{width:22px;height:22px;border-radius:50%;border:2.5px solid rgba(255,255,255,.3);border-top-color:#fff;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* order summary */
+.sumc{background:#fff;border-radius:4px;padding:20px;position:sticky;top:20px}
+.sumc h2{margin:0 0 14px;font:500 17px/24px Poppins}
+.sumc p{margin:0;display:flex;justify-content:space-between;padding:4px 0;font:400 14px/20px Poppins}
+.sumc .tot{border-top:1px solid var(--line);margin-top:12px;padding-top:14px;font:600 16px/24px Poppins}
+.sumc .tot.was span:last-child{display:flex;gap:8px}
+.sumc .tot s{font-weight:400;color:var(--soft)}
+.prod{display:flex;gap:14px;margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}
+.prod img{width:96px;height:auto;align-self:flex-start}
+.prod b{display:block;font:400 14px/20px Poppins}
+.prod span{display:block;margin-top:6px;font:600 16px/24px Poppins}
+/* confirmed */
+.conf{background:#fff;border-radius:4px;padding:28px}
+.conf .h{display:flex;align-items:center;gap:14px;font:500 24px/32px Poppins;margin-bottom:10px}
+.conf .h i{width:40px;height:40px;border-radius:50%;background:var(--teal);display:grid;place-items:center}
+.conf .h i svg{width:20px;height:20px}
+.conf>p{margin:0 0 18px;font:400 15px/22px Poppins}
+.conf dl{margin:0;display:grid;grid-template-columns:auto 1fr;border-top:1px solid var(--line)}
+.conf dt,.conf dd{margin:0;padding:12px 0;border-bottom:1px solid var(--line);font:400 14px/20px Poppins}
+.conf dd{text-align:right;font-weight:500}
+.back{margin-top:20px;border-radius:12px;background:#f8f6fd;padding:18px;color:var(--ink)}
+.back b{display:block;font:600 16px/24px Poppins;color:var(--purple);margin-bottom:6px}
+.back p{margin:0 0 8px;font:400 14px/21px Poppins}
+.next{margin-top:22px;height:52px;border-radius:4px;box-shadow:inset 0 0 0 1.5px var(--navy);display:grid;place-items:center;font:500 16px/24px Poppins;color:var(--navy);cursor:pointer}
+.hide{display:none!important}
+#tap{position:absolute;z-index:9;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:rgba(48,215,209,.32);box-shadow:inset 0 0 0 2px rgba(28,180,175,.5);opacity:0;pointer-events:none}
+#tap.hint{opacity:1;animation:hint 1.4s ease-in-out infinite}
+@keyframes hint{0%,100%{box-shadow:inset 0 0 0 2px rgba(28,180,175,.5),0 0 0 0 rgba(48,215,209,.45)}50%{box-shadow:inset 0 0 0 2px rgba(28,180,175,.5),0 0 0 14px rgba(48,215,209,0)}}
+</style>
+</head>
+<body>
+<header class="mh"><b>Harts of Stur</b><span><svg viewBox="0 0 256 256" fill="#fff" aria-hidden="true"><path d="M208,80H176V56a48,48,0,0,0-96,0V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80ZM96,56a32,32,0,0,1,64,0V80H96ZM208,208H48V96H208V208Z"/></svg>Secure Checkout</span></header>
+<div class="wrap">
+ <main>
+  <section id="vPay">
+   <div class="blk"><div class="row"><svg viewBox="0 0 256 256" fill="currentColor"><path d="M200,112a8,8,0,0,1-8,8H152a8,8,0,0,1,0-16h40A8,8,0,0,1,200,112Zm-8,24H152a8,8,0,0,0,0,16h40a8,8,0,0,0,0-16Zm40-80V200a16,16,0,0,1-16,16H40a16,16,0,0,1-16-16V56A16,16,0,0,1,40,40H216A16,16,0,0,1,232,56ZM216,200V56H40V200H216Zm-80.26-34a8,8,0,1,1-15.5,4c-2.63-10.26-13.06-18-25.25-18s-22.61,7.73-25.25,18a8,8,0,1,1-15.5-4,39.84,39.84,0,0,1,17.19-23.34,32,32,0,1,1,47.12,0A39.76,39.76,0,0,1,135.75,166ZM96,136a16,16,0,1,0-16-16A16,16,0,0,0,96,136Z"/></svg><div><b>Your details</b><span>Jamie Carter, 21 Orchard Lane, Bristol BS1 4XY, +44 7700 900461</span></div></div></div>
+   <div class="blk"><div class="row"><svg viewBox="0 0 256 256" fill="currentColor"><path d="M255.42,117l-14-35A15.93,15.93,0,0,0,226.58,72H192V64a8,8,0,0,0-8-8H32A16,16,0,0,0,16,72V184a16,16,0,0,0,16,16H49a32,32,0,0,0,62,0h50a32,32,0,0,0,62,0h17a16,16,0,0,0,16-16V120A7.94,7.94,0,0,0,255.42,117ZM192,88h34.58l9.6,24H192ZM32,72H176v64H32ZM80,208a16,16,0,1,1,16-16A16,16,0,0,1,80,208Zm81-24H111a32,32,0,0,0-62,0H32V152H176v12.31A32.11,32.11,0,0,0,161,184Zm31,24a16,16,0,1,1,16-16A16,16,0,0,1,192,208Zm48-24H223a32.06,32.06,0,0,0-31-24V128h48Z"/></svg><div><b>Shipping</b><span>FREE Standard Delivery, £0.00</span></div></div></div>
+   <div class="steps"><span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><u>Details</u><span class="ar"></span><span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><u>Shipping</u><span class="ar"></span><span class="n3">3</span>Payment</div>
+   <div class="sel"><svg viewBox="0 0 256 256" fill="currentColor"><path d="M224,48H32A16,16,0,0,0,16,64V192a16,16,0,0,0,16,16H224a16,16,0,0,0,16-16V64A16,16,0,0,0,224,48Zm0,16V88H32V64Zm0,128H32V104H224v88Z"/></svg>Select a payment method</div>
+   <div class="sup">
+    <div class="sh"><span class="rd"></span>Pay with Super<span class="bdg"><img src="portal/wordmark.svg" alt="super."></span></div>
+    <!-- new customer -->
+    <div id="newc">
+     <div class="st">Pay Later with Super<svg viewBox="0 0 256 256" fill="currentColor"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm16-40a8,8,0,0,1-8,8,16,16,0,0,1-16-16V128a8,8,0,0,1,0-16,16,16,0,0,1,16,16v40A8,8,0,0,1,144,176ZM112,84a12,12,0,1,1,12,12A12,12,0,0,1,112,84Z"/></svg></div>
+     <div class="op"><div class="t"><svg viewBox="0 0 256 256" fill="currentColor"><path d="M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM72,48v8a8,8,0,0,0,16,0V48h80v8a8,8,0,0,0,16,0V48h24V80H48V48ZM208,208H48V96H208V208Z"/></svg>Pay Later<em>Pay £0 today</em><span class="r"></span></div><div class="s">From as low as £9.27 a month</div></div>
+     <div class="op"><div class="t"><svg viewBox="0 0 256 256" fill="currentColor"><path d="M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM72,48v8a8,8,0,0,0,16,0V48h80v8a8,8,0,0,0,16,0V48h24V80H48V48ZM208,208H48V96H208V208Z"/></svg>Pay in 3<span class="r"></span></div><div class="s">3 interest-free payments, £76.25 today</div></div>
+     <div class="st">Pay in full</div>
+     <div class="op on"><div class="t"><svg viewBox="0 0 256 256" fill="currentColor"><path d="M224,48H32A16,16,0,0,0,16,64V192a16,16,0,0,0,16,16H224a16,16,0,0,0,16-16V64A16,16,0,0,0,224,48Zm0,16V88H32V64Zm0,128H32V104H224v88Zm-16-24a8,8,0,0,1-8,8H168a8,8,0,0,1,0-16h32A8,8,0,0,1,208,168Zm-64,0a8,8,0,0,1-8,8H120a8,8,0,0,1,0-16h16A8,8,0,0,1,144,168Z"/></svg>Card<span class="r"></span></div>
+      <div class="flds">
+       <div class="w"><span class="lb">Card number</span><div class="fd" id="fNum"><span class="g"></span><img src="portal/brand/cards.svg" alt=""></div></div>
+       <div><span class="lb">Expiry date</span><div class="fd" id="fExp"><span class="g"></span><img src="portal/ic-exp.png" alt=""></div></div>
+       <div><span class="lb">Security code</span><div class="fd" id="fCvc"><span class="g"></span><img src="portal/ic-cvc.png" alt=""></div></div>
+       <div class="w"><span class="lb">Postal code</span><div class="fd" id="fPost"><span class="g"></span></div></div>
+      </div>
+      <div class="save" id="save"><div><h3>Save your info for secure 1-Click checkout<i>and earn 3% back</i></h3><p>Enter your mobile number to pay faster at Harts of Stur and thousands of other retailers.</p></div><img src="portal/bag.png" alt="">
+       <div class="mob"><span class="cc">+44</span><div class="fd" id="fMob"><span class="g"></span></div></div>
+       <div class="legal">Secure payments provided by Super · <u>Terms</u> &amp; <u>Privacy Policy</u></div></div>
+      <div class="saved" id="saved"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><div>Info saved for secure 1-Click checkout<small>Complete your order to get your <b>3% back</b></small></div></div>
+     </div>
+     <div class="op"><div class="t"><svg viewBox="0 0 256 256" fill="currentColor"><path d="M24,104H48v64H32a8,8,0,0,0,0,16H224a8,8,0,0,0,0-16H208V104h24a8,8,0,0,0,4.19-14.81l-104-64a8,8,0,0,0-8.38,0l-104,64A8,8,0,0,0,24,104Zm40,0H96v64H64Zm80,0v64H112V104Zm48,64H160V104h32ZM128,41.39,203.74,88H52.26Z"/></svg>Bank app<span class="r"></span></div></div>
+     <div class="op"><div class="t"><svg viewBox="0 0 24 24" fill="currentColor" style="width:16px;height:16px;margin:0 2px"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>Pay<span class="r"></span></div></div>
+    </div>
+    <!-- returning customer: the code, then their saved payment methods -->
+    <div id="code" class="code hide"><h3>Welcome back</h3><p>We sent a code to •••• 461, the mobile on your Super account.</p><div class="digs"><div class="dg"></div><div class="dg"></div><div class="dg"></div><div class="dg"></div><div class="dg"></div><div class="dg"></div></div></div>
+    <div id="ret" class="hide">
+     <div class="wb">Welcome back, Jamie<u>Log out</u></div>
+     <div class="applied"><svg viewBox="0 0 256 256" fill="currentColor"><path d="M243.31,136,144,36.69A15.86,15.86,0,0,0,132.69,32H40a8,8,0,0,0-8,8v92.69A15.86,15.86,0,0,0,36.69,144L136,243.31a16,16,0,0,0,22.63,0l84.68-84.68a16,16,0,0,0,0-22.63Zm-96,96L48,132.69V48h84.69L232,147.31ZM96,84A12,12,0,1,1,84,72,12,12,0,0,1,96,84Z"/></svg>£9.52 back applied!</div>
+     <div class="opt" style="margin:8px 0 14px"><i></i>Earn more back and receive personalised offers through the Super network.</div>
+     <div class="op"><div class="t"><svg viewBox="0 0 256 256" fill="currentColor"><path d="M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM72,48v8a8,8,0,0,0,16,0V48h80v8a8,8,0,0,0,16,0V48h24V80H48V48ZM208,208H48V96H208V208Z"/></svg>Pay Later<span class="r"></span></div><div class="s"><span class="pill">Available Credit: £1,851.00</span></div></div>
+     <div class="op on"><div class="t"><img src="portal/hsbc.png" alt="" style="width:24px">HSBC<span class="r"></span></div><div class="s">Pay in your HSBC app</div></div>
+     <div class="op"><div class="t"><svg viewBox="0 0 256 256" fill="currentColor"><path d="M224,48H32A16,16,0,0,0,16,64V192a16,16,0,0,0,16,16H224a16,16,0,0,0,16-16V64A16,16,0,0,0,224,48Zm0,16V88H32V64Zm0,128H32V104H224v88Z"/></svg>Visa Debit<span class="r"></span></div><div class="s">•••• 4444</div></div>
+     <div class="addm">+ Add payment method</div>
+    </div>
+   </div>
+   <div class="place" id="place">Place Order</div>
+  </section>
+
+  <section id="vDone" class="hide">
+   <div class="conf">
+    <div class="h"><i><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></i>Order confirmed</div>
+    <p id="dThanks"></p>
+    <dl><dt>Paid</dt><dd id="dPaid"></dd><dt>Payment method</dt><dd id="dMethod"></dd><dt>Delivery</dt><dd>FREE Standard Delivery to 21 Orchard Lane, Bristol BS1 4XY</dd></dl>
+    <div class="back" id="dBack"></div>
+    <div class="next" id="next"></div>
+   </div>
+  </section>
+ </main>
+
+ <aside class="sumc">
+  <h2>Order Summary (1)</h2>
+  <p><span>Subtotal</span><span>£228.75</span></p>
+  <p><span>20% - UK</span><span>£38.13</span></p>
+  <p><span>Shipping</span><span>£0.00</span></p>
+  <p class="tot" id="tot"><span>Total to Pay</span><span>£228.75</span></p>
+  <div class="prod"><img src="portal/casserole.png" alt=""><div><b>Le Creuset Signature Cast Iron 30cm Shallow Casserole</b><span>£228.75</span></div></div>
+ </aside>
+</div>
+<div id="tap"></div>
+<script>
+(() => {
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const TAP = $('#tap');
+  let busy = false, timers = [], visit = 1;
+  const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+  const hint = sel => { if (!sel) { TAP.classList.remove('hint'); return; } const r = $(sel).getBoundingClientRect(); TAP.style.left = r.left + scrollX + r.width / 2 + 'px'; TAP.style.top = r.top + scrollY + r.height / 2 + 'px'; TAP.classList.add('hint'); };
+  const show = (sel, on) => $(sel).classList.toggle('hide', !on);
+  const to = sel => { const r = $(sel).getBoundingClientRect(); scrollTo({ top: Math.max(0, r.top + scrollY - innerHeight * .3), behavior: 'smooth' }); };
+  const type = (id, text, ms, done) => { const f = $('#' + id), g = f.querySelector('.g'); f.classList.add('foc'); let i = 0;
+    const s = () => { g.innerHTML = text.slice(0, i) + '<i class="caret"></i>'; if (i++ < text.length) later(s, ms); else { g.textContent = text; f.classList.remove('foc'); if (done) done(); } }; s(); };
+  const total = (paid, was) => { $('#tot').classList.toggle('was', !!was); $('#tot').innerHTML = `<span>Total to Pay</span><span>${was ? `<s>${was}</s>` : ''}${paid}</span>`; };
+  // First visit: a new customer pays by card and saves their info for 1-Click
+  const first = () => {
+    timers.forEach(clearTimeout); timers = []; busy = false; visit = 1;
+    show('#vPay', true); show('#vDone', false); show('#newc', true); show('#code', false); show('#ret', false);
+    $$('.fd .g').forEach(g => g.textContent = ''); $$('.fd').forEach(f => f.classList.remove('foc'));
+    $('#save').style.display = ''; $('#saved').style.display = 'none'; $('#place').textContent = 'Place Order'; total('£228.75');
+    scrollTo({ top: 0, behavior: 'instant' }); later(() => { to('#fNum'); later(() => hint('#fNum'), 450); }, 400);
+  };
+  // Next visit: they log in with a code and pay with a saved payment method
+  const second = () => {
+    timers.forEach(clearTimeout); timers = []; busy = false; visit = 2;
+    show('#vPay', true); show('#vDone', false); show('#newc', false); show('#code', true); show('#ret', false);
+    $$('.dg').forEach(d => { d.textContent = ''; d.classList.remove('foc'); }); $('#place').textContent = 'Place Order'; total('£228.75');
+    scrollTo({ top: 0, behavior: 'instant' }); later(() => { to('#code'); later(() => hint('#code .dg'), 450); }, 400);
+  };
+  const on = (sel, fn) => $(sel).addEventListener('click', e => { if (busy) return; fn(e); });
+  on('#fNum', () => { if ($('#fNum .g').textContent) return; busy = true; hint();
+    type('fNum', '4929 1302 7744 1234', 40, () => type('fExp', '01/28', 60, () => type('fCvc', '123', 80, () => type('fPost', 'BS1 4XY', 60, () => { busy = false; to('#save'); later(() => hint('#fMob'), 450); })))); });
+  on('#fMob', () => { if ($('#fMob .g').textContent) return; if (!$('#fNum .g').textContent) { hint('#fNum'); return; } busy = true; hint();
+    type('fMob', '07700 900461', 55, () => later(() => { $('#save').style.display = 'none'; $('#saved').style.display = 'flex'; busy = false; later(() => hint('#place'), 300); }, 500)); });
+  on('#code', () => { if (visit !== 2 || $('#code .dg').textContent) return; busy = true; hint(); const d = $$('.dg'); d[0].classList.add('foc');
+    '481526'.split('').forEach((v, n) => later(() => { d[n].textContent = v; d[n].classList.remove('foc'); if (d[n + 1]) d[n + 1].classList.add('foc');
+      if (n === 5) later(() => { show('#code', false); show('#ret', true); total('£219.23', '£228.75'); busy = false; later(() => hint('#place'), 350); }, 600); }, 300 + n * 160)); });
+  on('#place', () => {
+    if (visit === 1 && !$('#fNum .g').textContent) { hint('#fNum'); return; }
+    if (visit === 2 && !$('#ret').offsetParent) { hint('#code .dg'); return; }
+    busy = true; hint(); $('#place').innerHTML = '<i class="spin"></i>';
+    later(() => {
+      show('#vPay', false); show('#vDone', true); scrollTo({ top: 0, behavior: 'instant' });
+      if (visit === 1) {
+        $('#dThanks').innerHTML = 'Thanks, Jamie. Your order number is <b>HS-104823</b>.'; $('#dPaid').textContent = '£228.75'; $('#dMethod').textContent = 'Card ending 1234';
+        $('#dBack').innerHTML = '<b>£6.86 back is on its way</b><p>It’ll be added to your Super account once confirmed, ready to use on a future eligible Harts of Stur purchase.</p><p>Your info is saved for secure 1-Click checkout at Harts of Stur and thousands of other retailers.</p>';
+        $('#next').textContent = 'Shop again';
+      } else {
+        $('#dThanks').innerHTML = 'Thanks, Jamie. Your order number is <b>HS-104951</b>.'; $('#dPaid').textContent = '£219.23'; $('#dMethod').textContent = 'HSBC, in your HSBC app';
+        $('#dBack').innerHTML = '<b>£9.52 back applied</b><p>Your Rewards took £9.52 off this order.</p>';
+        $('#next').textContent = 'Start again';
+      }
+      busy = false; later(() => hint('#next'), 500);
+    }, 1100);
+  });
+  on('#next', () => visit === 1 ? second() : first());
+  // Start again on the page sends 'try'; Escape closes the page's layer
+  addEventListener('message', e => { const m = e.data || {}; if (m.type === 'demo' && m.cmd === 'try') first(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && parent !== window) { try { parent.postMessage({ type: 'demo', ev: 'escape' }, '*'); } catch (x) {} } });
+  addEventListener('resize', () => TAP.classList.contains('hint') && TAP.classList.remove('hint'));
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { first(); try { if (parent !== window) parent.postMessage({ type: 'demo', ev: 'ready' }, '*'); } catch (e) {} });
+})();
+</script>
+</body>
+</html>

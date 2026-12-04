@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<script>
+/* Demos page: when this demo plays inside another page, it never scrolls that page */
+if (window.parent !== window) (() => {
+  const focus = HTMLElement.prototype.focus;
+  HTMLElement.prototype.focus = function (o) { return focus.call(this, Object.assign({}, o, { preventScroll: true })); };
+  Element.prototype.scrollIntoView = function () {};
+})();
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>1-Click Checkout, desktop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Figtree:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* 1-Click Checkout on a computer, for Try it yourself. Built in HTML from Daniele's desktop frames, Figma "Safe space",
+   Scenario 2 Super member, not recognised: Cart 22011:13314, Email 22011:13419, Code 22011:13584, Pay 22011:13751, Order confirmed 22011:14077.
+   Same shop, cart and figures as the phone version. Drawn at 1280 x 800 and scaled to fit */
+:root{--ink:#1e0032;--muted:#66627f;--soft:#9794aa;--grey:#f4f4f6;--line:#e6e4ec;--chip:#efeaf9;--green:#1b5e20;--purple:#5c4bbc;--ease:cubic-bezier(.2,.8,.2,1)}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--grey)}
+*{box-sizing:border-box}
+#scr{position:absolute;left:0;top:0;width:1280px;height:800px;transform-origin:0 0;background:var(--grey);font-family:Poppins,system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;overflow:hidden}
+.a{position:absolute}
+.mh{left:0;top:0;width:1280px;height:72px;background:#000;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 96px;font-family:Figtree,system-ui,sans-serif}
+.mh b{font-weight:700;font-size:22px;letter-spacing:1.6px;text-transform:uppercase}
+.mh span{display:flex;align-items:center;gap:8px;font-weight:500;font-size:14px}
+.mh svg{width:18px;height:18px}
+h1,h2,h3{margin:0}
+.ttl{font:700 26px/34px Poppins}
+.card{background:#fff;border-radius:24px}
+.item{display:flex;align-items:center;gap:16px;height:89px;border-bottom:1px solid var(--line)}
+.thumb{width:56px;height:56px;border-radius:10px;background:var(--grey);display:grid;place-items:center;color:var(--muted)}
+.thumb svg{width:28px;height:28px}
+.item .nm{flex:1;font:600 15px/22px Poppins}
+.item .nm small{display:block;font:400 14px/20px Poppins;color:var(--soft)}
+.item .pr{font:400 15px/22px Poppins}
+.sum{padding:14px 16px}
+.sum p{margin:0;display:flex;justify-content:space-between;align-items:center;padding:12px 0;font:400 15px/22px Poppins}
+.sum p+p{border-top:1px solid var(--line)}
+.sum p b{font-weight:600}
+.sum small{display:block;font:400 12px/16px Poppins;color:var(--muted)}
+.xc{border-radius:16px;box-shadow:inset 0 0 0 1px var(--purple);background:#f8f6fd;padding:16px}
+.xc .hd{display:flex;justify-content:space-between;align-items:center;font:600 16px/24px Poppins;margin-bottom:12px}
+.xc .hd img{height:15px}
+.pws{height:61px;border-radius:12px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;gap:8px;font:500 18px/24px Poppins}
+.pws img{height:21px;margin-top:2px}
+.cb{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:12px;font:600 12px/18px Poppins;color:var(--green);white-space:nowrap}
+.cb svg{width:16px;height:16px}
+.or{display:flex;align-items:center;gap:16px;margin:16px 0;color:var(--soft);font:400 14px/20px Poppins}
+.or:before,.or:after{content:"";flex:1;height:1px;background:var(--line)}
+.sec{height:63px;border-radius:12px;box-shadow:inset 0 0 0 1px #c8c6d4;display:grid;place-items:center;font:600 18px/24px Poppins}
+.brands{text-align:center;margin-top:8px;font:400 12px/16px Poppins;color:var(--soft)}
+/* Super's sheet, as a centred pop-up on a computer */
+#scrim{position:absolute;inset:0;background:rgba(30,0,50,.45);opacity:0;pointer-events:none;transition:opacity .3s}
+#scrim.on{opacity:1;pointer-events:auto}
+#md{position:absolute;left:400px;width:480px;background:#fff;border-radius:32px;padding:32px 40px 40px;box-shadow:0 30px 80px rgba(30,0,50,.25);opacity:0;transform:translateY(16px) scale(.98);pointer-events:none;transition:opacity .25s,transform .35s var(--ease),top .35s var(--ease)}
+#md.on{opacity:1;transform:none;pointer-events:auto}
+#md .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}
+#md .top img{height:22px}
+#md .x{width:32px;height:32px;display:grid;place-items:center;color:var(--muted);cursor:pointer}
+#md .x svg{width:20px;height:20px}
+.pn{display:none}.pn.on{display:block;animation:pnin .25s ease}
+@keyframes pnin{from{opacity:0}}
+.pn h2{font:600 24px/32px Poppins;margin-bottom:8px}
+.pn .sub{margin:0 0 20px;font:400 14px/21px Poppins;color:var(--muted)}
+.lbl{display:block;font:500 13px/18px Poppins;margin-bottom:8px}
+.fld{height:52px;border-radius:10px;box-shadow:inset 0 0 0 1px #c8c6d4;display:flex;align-items:center;padding:0 14px;font:400 15px/22px Poppins;cursor:text}
+.fld.foc{box-shadow:inset 0 0 0 2px var(--ink)}
+.caret{display:inline-block;width:1.5px;height:18px;background:var(--ink);margin-left:1px;vertical-align:-4px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.rw{display:flex;align-items:center;gap:8px;margin:16px 0;height:44px;border-radius:12px;background:var(--chip);padding:0 14px;font:600 14px/20px Poppins}
+.rw svg{width:16px;height:16px}
+.pri{height:56px;border-radius:14px;background:var(--ink);color:#fff;display:grid;place-items:center;font:600 16px/24px Poppins;cursor:pointer}
+.digs{display:flex;gap:10px}
+.dg{width:48px;height:56px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--line);display:grid;place-items:center;font:600 22px/28px Poppins}
+.dg.foc{box-shadow:inset 0 0 0 2px var(--ink)}
+.amtl{margin:0;font:400 14px/20px Poppins;color:var(--muted)}
+.amt{font:700 32px/40px Poppins;margin:4px 0 2px}
+.was{font:600 14px/20px Poppins;color:var(--green);display:flex;gap:8px}
+.was s{font-weight:400;color:var(--soft)}
+.det{margin:24px 0;border-radius:16px;background:var(--grey);padding:0 16px}
+.det .row{display:flex;align-items:center;gap:16px;min-height:66px;border-top:1px solid var(--line);font:400 15px/22px Poppins}
+.det .row:first-child{border-top:0}
+.det .row i{width:32px;height:32px;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none;font-style:normal}
+.det .row i svg{width:18px;height:18px}
+.det .row div{flex:1}
+.det .row small{display:block;font:400 12px/16px Poppins;color:var(--soft)}
+.det .row em{font-style:normal;font-weight:600}
+.visa{width:32px;height:20px;display:block}
+.spin{width:22px;height:22px;border-radius:50%;border:2.5px solid rgba(255,255,255,.3);border-top-color:#fff;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.view{position:absolute;inset:72px 0 0 0;opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s linear .2s}
+.view.on{opacity:1;visibility:visible;transition:opacity .25s ease .1s,visibility 0s}
+.ok{width:40px;height:40px}
+.ty{font:600 26px/34px Poppins;margin:20px 0 4px}
+.tyd{margin:0 0 20px;font:400 15px/22px Poppins;color:var(--muted)}
+.sr{border-radius:16px;background:var(--chip);padding:14px 16px 16px}
+.sr img{height:17px;display:block;margin-bottom:6px}
+.sr p{margin:0;display:flex;justify-content:space-between;padding:5px 0;font:400 14px/21px Poppins;color:var(--muted)}
+.sr p b{font-weight:600;color:var(--ink)}
+.sr .nt{display:block;padding-top:6px;font:400 13px/20px Poppins;color:var(--muted)}
+.cs{margin-top:20px;height:52px;border-radius:12px;box-shadow:inset 0 0 0 1px #c8c6d4;display:grid;place-items:center;font:600 16px/24px Poppins;cursor:pointer}
+#tap{position:absolute;z-index:9;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:rgba(48,215,209,.32);box-shadow:inset 0 0 0 2px rgba(28,180,175,.5);opacity:0;pointer-events:none}
+#tap.hint{opacity:1;animation:hint 1.4s ease-in-out infinite}
+@keyframes hint{0%,100%{box-shadow:inset 0 0 0 2px rgba(28,180,175,.5),0 0 0 0 rgba(48,215,209,.45)}50%{box-shadow:inset 0 0 0 2px rgba(28,180,175,.5),0 0 0 14px rgba(48,215,209,0)}}
+#pws,#email,#cont,#pay,.cs,#md .x{cursor:pointer}
+</style>
+</head>
+<body>
+<div id="scr">
+ <div class="a mh"><b>Harts of Stur</b><span><svg viewBox="0 0 256 256" fill="#fff" aria-hidden="true"><path d="M208,80H176V56a48,48,0,0,0-96,0V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80ZM96,56a32,32,0,0,1,64,0V80H96ZM208,208H48V96H208V208Z"/></svg>Secure Checkout</span></div>
+
+ <section class="view on" id="vCart">
+  <h1 class="a ttl" style="left:134px;top:52px">Your cart</h1>
+  <div class="a card" style="left:134px;top:104px;width:620px;padding:16px 24px">
+   <div class="item"><span class="thumb"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 24V9M4 18h24v6M28 18v-3a3 3 0 0 0-3-3H14v6"/><circle cx="9" cy="14" r="2.5"/></svg></span><span class="nm">Linen bedding set<small>Double</small></span><span class="pr">£189.00</span></div>
+   <div class="item" style="border-bottom:0"><span class="thumb"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="6" y="7" width="20" height="18" rx="2"/><path d="M6 12h20M6 17h20M10 25v3M14 25v3M18 25v3M22 25v3"/></svg></span><span class="nm">Wool throw<small>Oatmeal</small></span><span class="pr">£39.75</span></div>
+  </div>
+  <h2 class="a ttl" style="left:786px;top:52px">Your order</h2>
+  <div class="a card sum" style="left:786px;top:104px;width:360px"><p><span>Harts of Stur<small>2 items</small></span><b style="font-size:17px">£228.75</b></p><p><span>Delivery</span><b>Free</b></p></div>
+  <div class="a card" style="left:786px;top:238px;width:360px;padding:24px">
+   <div class="xc"><div class="hd">Express checkout<img src="portal/wordmark-navy.svg" alt="super."></div>
+    <div class="pws" id="pws">Pay with <img src="portal/wordmark.svg" alt="super."></div>
+    <div class="cb"><svg viewBox="0 0 256 256" fill="currentColor"><path d="M243.31,136,144,36.69A15.86,15.86,0,0,0,132.69,32H40a8,8,0,0,0-8,8v92.69A15.86,15.86,0,0,0,36.69,144L136,243.31a16,16,0,0,0,22.63,0l84.68-84.68a16,16,0,0,0,0-22.63Zm-96,96L48,132.69V48h84.69L232,147.31ZM96,84A12,12,0,1,1,84,72,12,12,0,0,1,96,84Z"/></svg>Get £6.86 back when you pay with Super</div></div>
+   <div class="or">or</div>
+   <div class="sec">Checkout</div>
+   <div class="brands">Visa · Mastercard · Amex</div>
+  </div>
+ </section>
+
+ <section class="view" id="vDone">
+  <div class="a card" style="left:134px;top:32px;width:620px;padding:32px">
+   <svg class="ok" viewBox="0 0 28 28" fill="none" stroke="#1e0032" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="14" r="12.5"/><path d="m9 14.5 3.3 3.3L19 11"/></svg>
+   <h2 class="ty">Thanks, Sam</h2>
+   <p class="tyd">Order #1042 is confirmed. We’ve emailed your receipt.</p>
+   <div class="sr"><img src="portal/wordmark-navy.svg" alt="super."><p>Saved today<b>£9.52</b></p><p>Rewards earned<b>£6.86</b></p><span class="nt">Paid with Visa •••• 4242 via Super. We’ll remember this device, so next time you skip the email.</span></div>
+   <div class="cs" id="again">Continue shopping</div>
+  </div>
+  <h2 class="a ttl" style="left:786px;top:32px">Your order</h2>
+  <div class="a card sum" style="left:786px;top:84px;width:360px"><p><span>Harts of Stur<small>2 items</small></span><b style="font-size:17px">£228.75</b></p><p><span>Delivery</span><b>Free</b></p></div>
+ </section>
+
+ <div id="scrim"></div>
+ <div id="md" role="dialog" aria-label="Pay with Super">
+  <div class="top"><img src="portal/wordmark-navy.svg" alt="super."><span class="x" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></span></div>
+  <div class="pn" id="pEmail">
+   <h2>Pay with Super</h2>
+   <p class="sub">Enter your email and we’ll text a code to the mobile on your Super account.</p>
+   <span class="lbl">Email</span>
+   <div class="fld" id="email"><span class="grow"></span></div>
+   <div class="rw"><svg viewBox="0 0 256 256" fill="currentColor"><path d="M243.31,136,144,36.69A15.86,15.86,0,0,0,132.69,32H40a8,8,0,0,0-8,8v92.69A15.86,15.86,0,0,0,36.69,144L136,243.31a16,16,0,0,0,22.63,0l84.68-84.68a16,16,0,0,0,0-22.63Zm-96,96L48,132.69V48h84.69L232,147.31ZM96,84A12,12,0,1,1,84,72,12,12,0,0,1,96,84Z"/></svg>£9.52 off and £6.86 back on this order</div>
+   <div class="pri" id="cont">Continue</div>
+  </div>
+  <div class="pn" id="pCode">
+   <h2>Pay faster with Super</h2>
+   <p class="sub">We sent a code to •••• 123, the mobile on your Super account for sam@example.com.</p>
+   <div class="digs"><div class="dg"></div><div class="dg"></div><div class="dg"></div><div class="dg"></div><div class="dg"></div><div class="dg"></div></div>
+   <div class="rw"><svg viewBox="0 0 256 256" fill="currentColor"><path d="M243.31,136,144,36.69A15.86,15.86,0,0,0,132.69,32H40a8,8,0,0,0-8,8v92.69A15.86,15.86,0,0,0,36.69,144L136,243.31a16,16,0,0,0,22.63,0l84.68-84.68a16,16,0,0,0,0-22.63Zm-96,96L48,132.69V48h84.69L232,147.31ZM96,84A12,12,0,1,1,84,72,12,12,0,0,1,96,84Z"/></svg>£9.52 off and £6.86 back on this order</div>
+  </div>
+  <div class="pn" id="pPay">
+   <p class="amtl">Pay Harts of Stur</p>
+   <div class="amt">£219.23</div>
+   <div class="was"><s>£228.75</s>£9.52 saved</div>
+   <div class="det">
+    <div class="row"><i style="background:none"><img class="visa" src="portal/brand/visa.svg" alt="Visa"></i><div><small>Pay with</small>Visa •••• 4242</div></div>
+    <div class="row"><i><svg viewBox="0 0 256 256" fill="currentColor"><path d="M128,64a40,40,0,1,0,40,40A40,40,0,0,0,128,64Zm0,64a24,24,0,1,1,24-24A24,24,0,0,1,128,128Zm0-112a88.1,88.1,0,0,0-88,88c0,31.4,14.51,64.68,42,96.25a254.19,254.19,0,0,0,41.45,38.3,8,8,0,0,0,9.18,0A254.19,254.19,0,0,0,174,200.25c27.45-31.57,42-64.85,42-96.25A88.1,88.1,0,0,0,128,16Zm0,206c-16.53-13-72-60.75-72-118a72,72,0,0,1,144,0C200,161.23,144.53,209,128,222Z"/></svg></i><div><small>Deliver to</small>Sam Taylor, 12 Example Road, N1 1AA</div></div>
+    <div class="row"><i><svg viewBox="0 0 256 256" fill="currentColor"><path d="M255.42,117l-14-35A15.93,15.93,0,0,0,226.58,72H192V64a8,8,0,0,0-8-8H32A16,16,0,0,0,16,72V184a16,16,0,0,0,16,16H49a32,32,0,0,0,62,0h50a32,32,0,0,0,62,0h17a16,16,0,0,0,16-16V120A7.94,7.94,0,0,0,255.42,117ZM192,88h34.58l9.6,24H192ZM32,72H176v64H32ZM80,208a16,16,0,1,1,16-16A16,16,0,0,1,80,208Zm81-24H111a32,32,0,0,0-62,0H32V152H176v12.31A32.11,32.11,0,0,0,161,184Zm31,24a16,16,0,1,1,16-16A16,16,0,0,1,192,208Zm48-24H223a32.06,32.06,0,0,0-31-24V128h48Z"/></svg></i><div><small>Delivery</small>Standard · 2–3 working days</div><em>Free</em></div>
+    <div class="row"><i><svg viewBox="0 0 256 256" fill="currentColor"><path d="M230.92,212c-15.23-26.33-38.7-45.21-66.09-54.16a72,72,0,1,0-73.66,0C63.78,166.78,40.31,185.66,25.08,212a8,8,0,1,0,13.85,8c18.84-32.56,52.14-52,89.07-52s70.23,19.44,89.07,52a8,8,0,1,0,13.85-8ZM72,96a56,56,0,1,1,56,56A56.06,56.06,0,0,1,72,96Z"/></svg></i><div><small>Contact</small>sam@example.com</div></div>
+   </div>
+   <div class="pri" id="pay">Pay £219.23</div>
+  </div>
+ </div>
+ <div id="tap"></div>
+</div>
+<script>
+(() => {
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const SCR = $('#scr'), MD = $('#md'), SCRIM = $('#scrim'), TAP = $('#tap');
+  let k = 1;
+  const fit = () => { k = Math.min(innerWidth / 1280, innerHeight / 800); SCR.style.transform = `translate(${(innerWidth - 1280 * k) / 2}px, ${Math.max(0, (innerHeight - 800 * k) / 2)}px) scale(${k})`; };
+  addEventListener('resize', fit); fit();
+  const at = el => { const r = el.getBoundingClientRect(), c = SCR.getBoundingClientRect(); return [(r.left - c.left + r.width / 2) / k, (r.top - c.top + r.height / 2) / k]; };
+  const hint = sel => { if (!sel) { TAP.classList.remove('hint'); return; } const [x, y] = at($(sel)); TAP.style.left = x + 'px'; TAP.style.top = y + 'px'; TAP.classList.add('hint'); };
+  const view = id => $$('.view').forEach(v => v.classList.toggle('on', v.id === id));
+  // the pop-up sits in the middle of the window, whatever the height of the step in it
+  const pane = id => { $$('.pn').forEach(p => p.classList.toggle('on', p.id === id)); MD.style.top = Math.round((800 - MD.offsetHeight) / 2) + 'px'; };
+  let tt = null, busy = false, timers = [];
+  const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+  const reset = () => {
+    timers.forEach(clearTimeout); timers = []; clearTimeout(tt); busy = false;
+    view('vCart'); MD.classList.remove('on'); SCRIM.classList.remove('on'); pane('pEmail');
+    $('#email .grow').textContent = ''; $('#email').classList.remove('foc'); $$('.dg').forEach(d => { d.textContent = ''; d.classList.remove('foc'); });
+    $('#pay').textContent = 'Pay £219.23'; hint('#pws');
+  };
+  const closeMd = () => { MD.classList.remove('on'); SCRIM.classList.remove('on'); later(reset, 300); };
+  const on = (sel, fn) => $(sel).addEventListener('click', e => { if (busy) return; e.stopPropagation(); fn(); });
+  on('#pws', () => { pane('pEmail'); SCRIM.classList.add('on'); MD.classList.add('on'); hint(); later(() => hint('#email'), 400); });
+  on('#email', () => { if ($('#email .grow').textContent) return; busy = true; hint(); $('#email').classList.add('foc');
+    const g = $('#email .grow'), text = 'sam@example.com'; let i = 0; const s = () => { g.innerHTML = text.slice(0, i) + '<i class="caret"></i>'; if (i++ < text.length) tt = setTimeout(s, 45); else { g.textContent = text; $('#email').classList.remove('foc'); busy = false; hint('#cont'); } }; s(); });
+  on('#cont', () => { if (!$('#email .grow').textContent) { hint('#email'); return; } busy = true; hint(); pane('pCode'); const d = $$('.dg'); d[0].classList.add('foc');
+    '481526'.split('').forEach((v, n) => later(() => { d[n].textContent = v; d[n].classList.remove('foc'); if (d[n + 1]) d[n + 1].classList.add('foc');
+      if (n === 5) later(() => { pane('pPay'); busy = false; later(() => hint('#pay'), 350); }, 600); }, 500 + n * 170)); });
+  on('#pay', () => { busy = true; hint(); $('#pay').innerHTML = '<i class="spin"></i>'; later(() => { view('vDone'); MD.classList.remove('on'); SCRIM.classList.remove('on'); busy = false; later(() => hint('#again'), 450); }, 1000); });
+  on('#again', reset);
+  on('#md .x', () => { hint(); closeMd(); });
+  SCRIM.addEventListener('click', () => { if (!busy) { hint(); closeMd(); } });
+  // Start again on the page sends 'try'; Escape closes the page's layer
+  addEventListener('message', e => { const m = e.data || {}; if (m.type === 'demo' && m.cmd === 'try') reset(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && parent !== window) { try { parent.postMessage({ type: 'demo', ev: 'escape' }, '*'); } catch (x) {} } });
+  const go = () => { reset(); try { if (parent !== window) parent.postMessage({ type: 'demo', ev: 'ready' }, '*'); } catch (e) {} };
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(go);
+})();
+</script>
+</body>
+</html>

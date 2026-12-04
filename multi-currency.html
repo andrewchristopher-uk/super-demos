@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Multi-currency demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&family=Fira+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="portal/portal.css">
+<style>
+/* The Super Business Portal's Multi currency payout settings, built in HTML from the Business Portal Refresh Figma file */
+html,body{margin:0;height:100%;overflow:hidden;background:#fff}
+#vp{position:absolute;inset:0;overflow:hidden}
+#cam{position:absolute;left:0;top:0;width:1512px;height:1000px;transform-origin:0 0;transition:transform 1.1s cubic-bezier(.45,0,.2,1)}
+.dim{position:absolute;inset:0;background:rgba(30,0,50,.32);opacity:0;transition:opacity .35s;z-index:2}
+.win{position:absolute;top:86px;left:232px;width:1048px;height:810px;border-radius:16px;box-shadow:0 30px 80px rgba(30,0,50,.28);opacity:0;transform:translateY(24px);transition:opacity .35s,transform .45s cubic-bezier(.2,.8,.2,1);z-index:3}
+.win.on{opacity:1;transform:none}
+#cur{position:absolute;left:0;top:0;width:26px;height:26px;transform-origin:3px 2px;transition:left .8s cubic-bezier(.45,0,.2,1),top .8s cubic-bezier(.45,0,.2,1),transform 1.1s cubic-bezier(.45,0,.2,1);z-index:9;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
+#cur .ring{position:absolute;left:-13px;top:-14px;width:32px;height:32px;border-radius:50%;background:rgba(92,75,188,.35);transform:scale(0);opacity:0}
+#cur.click .ring{animation:ring .45s ease-out}
+@keyframes ring{0%{transform:scale(.2);opacity:1}100%{transform:scale(1.2);opacity:0}}
+</style>
+</head>
+<body>
+<div id="vp"><div id="cam">
+ <div id="page"></div>
+ <div class="dim" id="dim"></div>
+ <div class="win" id="fwin"></div>
+ <div id="cur"><span class="ring"></span><svg width="26" height="26" viewBox="0 0 26 26"><path d="M3 2v19.5l5.2-5 3.3 7.6 3.6-1.6-3.3-7.4H19z" fill="#fff" stroke="#1E0032" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
+</div></div>
+<script src="portal/icons.js"></script>
+<script src="portal/mc.js"></script>
+<script src="portal/engine.js"></script>
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const CAM = $('#cam'), CUR = $('#cur'), FW = $('#fwin'), DIM = $('#dim'), PAGE = $('#page');
+  const FX = 232, FY = 86, PW = 1512, PH = 1000;
+  const OVER = [260, 0, 1252, 820], PAGEV = [268, 30, 880, 500], WIN = [FX, FY, 1048, 810], FORM = [FX, FY + 40, 680, 600];
+  let scale = 1, rect = OVER, left = 0;
+  // The camera always fills the frame: it zooms in rather than show anything past the portal's edges
+  const cam = (r, l) => {
+    if (r) { rect = r; left = l || 0; }
+    const W = innerWidth, H = innerHeight, [x, y, w, h] = rect;
+    scale = Math.max(Math.min(W / w, H / h), W / PW, H / PH);
+    const vw = W / scale, vh = H / scale;
+    const vx = Math.max(0, Math.min(PW - vw, left ? x : x + w / 2 - vw / 2));
+    const vy = Math.max(0, Math.min(PH - vh, left === 2 ? y : y + h / 2 - vh / 2));
+    CAM.style.transform = `translate(${-vx * scale}px,${-vy * scale}px) scale(${scale})`;
+    CUR.style.transform = `scale(${Math.min(2.6, .95 / scale)})`;
+  };
+  addEventListener('resize', () => { CAM.style.transition = 'none'; cam(); CAM.offsetWidth; CAM.style.transition = ''; });
+  const at = (el, fx = .5, fy = .5) => { const r = el.getBoundingClientRect(), c = CAM.getBoundingClientRect(), k = c.width / PW; return [(r.left - c.left + r.width * fx) / k, (r.top - c.top + r.height * fy) / k]; };
+  const point = (sel, fx, fy) => { const el = typeof sel === 'string' ? $(sel) : sel; if (el) { const [x, y] = at(el, fx, fy); CUR.style.left = x + 'px'; CUR.style.top = y + 'px'; } };
+  const move = (x, y) => { CUR.style.left = x + 'px'; CUR.style.top = y + 'px'; };
+  const click = () => { CUR.classList.remove('click'); CUR.offsetWidth; CUR.classList.add('click'); };
+  // The form as it is filled in
+  let S, q = null;
+  const draw = () => { $('#mcf').innerHTML = MC.form(S); };
+  const set = o => { Object.assign(S, o); draw(); };
+  const type = (key, text, ms) => { clearTimeout(q); let i = 0; const t = () => { set({ [key]: text.slice(0, ++i), car: key }); if (i < text.length) q = setTimeout(t, ms); else q = setTimeout(() => set({ car: '' }), 350); }; t(); };
+  const BSB = 'SUPRIE21', ACC = 'IE64 SUPR 9311 5248 2101 09';
+  const build = () => {
+    clearTimeout(q);
+    S = { cur: '', curOpen: false, cty: '', ctyOpen: false, pay: '', bsb: '', acc: '', file: false, car: '' };
+    PAGE.innerHTML = MC.deskPage(); FW.innerHTML = MC.deskFly(); draw();
+  };
+  // Scrolls the form so the uploaded file shows above the footer
+  const scrollForm = () => { const sc = $('#mcScroll'), bd = sc.parentElement; const over = sc.offsetHeight - (bd.clientHeight - 32 - 16); sc.style.transform = over > 0 ? `translateY(${-over}px)` : ''; };
+  const enable = id => { const e = $(id); e.classList.remove('dis'); e.classList.add('dark'); };
+
+  const STEPS = [
+    [() => { FW.classList.remove('on'); DIM.style.opacity = 0; build(); cam(OVER); move(900, 640); }, 1300],
+    [() => cam(PAGEV), 900],
+    [() => point('#addCur', .5, .55), 800],
+    [() => click(), 450],
+    [() => { DIM.style.opacity = 1; FW.classList.add('on'); cam(WIN); }, 1200],
+    [() => { cam(FORM, 2); point('#curSel .sel', .5); }, 900],
+    [() => { click(); set({ curOpen: true }); }, 650],
+    [() => point('#curSel [data-o="0"]', .3), 450],
+    [() => { click(); set({ cur: 'EUR', curOpen: false }); }, 550],
+    [() => point('#ctySel .sel', .5), 500],
+    [() => { click(); set({ ctyOpen: true }); }, 650],
+    [() => point('#ctySel [data-o="0"]', .3), 450],
+    [() => { click(); set({ cty: 'Ireland', ctyOpen: false }); }, 600],
+    [() => point('#rAud i'), 500],
+    [() => { click(); set({ pay: 'EUR' }); }, 900],
+    [() => point('#fBsb', .3), 500],
+    [() => { click(); type('bsb', BSB, 80); }, 1100],
+    [() => point('#fAcc', .3), 400],
+    [() => { click(); type('acc', ACC, 45); }, 1500],
+    [() => { cam(WIN); scrollForm(); setTimeout(() => point('#drop b'), 650); }, 1300],
+    [() => { click(); set({ file: true }); scrollForm(); }, 1100],
+    [() => { enable('#dConfirm'); point('#dConfirm'); }, 900],
+    [() => click(), 450],
+    [() => { // the currency is added: it is in the list, pending until the bank account is checked
+      FW.classList.remove('on'); DIM.style.opacity = 0; $('#crows').insertAdjacentHTML('beforeend', MC.newRow()); $('#newcur').classList.add('glow');
+      cam(PAGEV); move(820, 470); }, 3000],
+    [() => { $('#newcur').classList.remove('glow'); cam(OVER); }, 1300],
+  ];
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { build(); set({ cur: 'EUR', cty: 'Ireland', pay: 'EUR', bsb: BSB, acc: ACC }); DIM.style.opacity = 1; FW.classList.add('on'); CUR.style.display = 'none'; cam(WIN); return; }
+  // The page's steps: add a new currency, add a bank account in it, see it in the list
+  const GROUPS = STEPS.map((s, k) => k < 5 ? 0 : k < 23 ? 1 : 2);
+  build();
+  Player(STEPS, GROUPS, { still: () => [CAM, CUR, DIM, FW], settle: () => { clearTimeout(q); if (S.bsb) S.bsb = BSB; if (S.acc) S.acc = ACC; S.car = ''; draw(); if (S.file) scrollForm(); } });
+})();
+</script>
+</body>
+</html>

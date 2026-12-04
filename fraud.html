@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fraud control demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&family=Fira+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="portal/portal.css">
+<style>
+/* The Super Business Portal's Fraud control page, built in HTML from the Business Portal Refresh Figma file */
+html,body{margin:0;height:100%;overflow:hidden;background:#fff}
+#vp{position:absolute;inset:0;overflow:hidden}
+#cam{position:absolute;left:0;top:0;width:1512px;height:1500px;transform-origin:0 0;transition:transform 1.1s cubic-bezier(.45,0,.2,1)}
+#page .pd{height:1500px}
+.dim{position:absolute;inset:0;background:rgba(30,0,50,.32);opacity:0;transition:opacity .35s;z-index:2}
+.win{position:absolute;top:86px;height:810px;border-radius:16px;box-shadow:0 30px 80px rgba(30,0,50,.28);opacity:0;transform:translateY(24px);transition:opacity .35s,transform .45s cubic-bezier(.2,.8,.2,1);z-index:3}
+.win.on{opacity:1;transform:none}
+#fwin{left:232px;width:1048px}
+#pwin{left:248px;width:1016px;z-index:4}
+#snackw{position:absolute;left:1144px;top:40px;z-index:6;opacity:0;transform:translateY(-12px);transition:opacity .3s,transform .4s cubic-bezier(.2,.8,.2,1)}
+#snackw.on{opacity:1;transform:none}
+#cur{position:absolute;left:0;top:0;width:26px;height:26px;transform-origin:3px 2px;transition:left .8s cubic-bezier(.45,0,.2,1),top .8s cubic-bezier(.45,0,.2,1),transform 1.1s cubic-bezier(.45,0,.2,1);z-index:9;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
+#cur .ring{position:absolute;left:-13px;top:-14px;width:32px;height:32px;border-radius:50%;background:rgba(92,75,188,.35);transform:scale(0);opacity:0}
+#cur.click .ring{animation:ring .45s ease-out}
+@keyframes ring{0%{transform:scale(.2);opacity:1}100%{transform:scale(1.2);opacity:0}}
+</style>
+</head>
+<body>
+<div id="vp"><div id="cam">
+ <div id="page"></div>
+ <div class="dim" id="dim"></div>
+ <div class="win" id="fwin"></div>
+ <div class="win" id="pwin"></div>
+ <div id="snackw"></div>
+ <div id="cur"><span class="ring"></span><svg width="26" height="26" viewBox="0 0 26 26"><path d="M3 2v19.5l5.2-5 3.3 7.6 3.6-1.6-3.3-7.4H19z" fill="#fff" stroke="#1E0032" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
+</div></div>
+<script src="portal/icons.js"></script>
+<script src="portal/fr.js"></script>
+<script src="portal/engine.js"></script>
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const CAM = $('#cam'), CUR = $('#cur'), FW = $('#fwin'), PV = $('#pwin'), DIM = $('#dim'), SN = $('#snackw'), PAGE = $('#page');
+  const FX = 232, FY = 86, PX = 248, PW = 1512, PH = 1500;
+  const OVER = [280, 0, 1200, 982], PAGEV = [600, 280, 900, 520], WIN = [FX, FY, 1048, 810], FORM = [FX, FY + 40, 620, 560], ROWS = [272, 20, 1240, 640];
+  let scale = 1, rect = OVER, left = 0;
+  // The camera always fills the frame: it zooms in rather than show anything past the portal's edges
+  const cam = (r, l) => {
+    if (r) { rect = r; left = l || 0; }
+    const W = innerWidth, H = innerHeight, [x, y, w, h] = rect;
+    scale = Math.max(Math.min(W / w, H / h), W / PW, H / PH);
+    const vw = W / scale, vh = H / scale;
+    const vx = Math.max(0, Math.min(PW - vw, left ? x : x + w / 2 - vw / 2));
+    const vy = Math.max(0, Math.min(PH - vh, left === 2 ? y : y + h / 2 - vh / 2));
+    CAM.style.transform = `translate(${-vx * scale}px,${-vy * scale}px) scale(${scale})`;
+    CUR.style.transform = `scale(${Math.min(2.6, .95 / scale)})`;
+  };
+  addEventListener('resize', () => { CAM.style.transition = 'none'; cam(); CAM.offsetWidth; CAM.style.transition = ''; });
+  const at = (el, fx = .5, fy = .5) => { const r = el.getBoundingClientRect(), c = CAM.getBoundingClientRect(), k = c.width / PW; return [(r.left - c.left + r.width * fx) / k, (r.top - c.top + r.height * fy) / k]; };
+  const point = (sel, fx, fy) => { const el = typeof sel === 'string' ? $(sel) : sel; if (el) { const [x, y] = at(el, fx, fy); CUR.style.left = x + 'px'; CUR.style.top = y + 'px'; } };
+  const move = (x, y) => { CUR.style.left = x + 'px'; CUR.style.top = y + 'px'; };
+  const click = () => { CUR.classList.remove('click'); CUR.offsetWidth; CUR.classList.add('click'); };
+  // The rule as it is built
+  let S;
+  const draw = () => { $('#rb').innerHTML = FR.builder(S); };
+  const set = o => { Object.assign(S, o); draw(); };
+  const build = () => {
+    typeInto.stop();
+    S = { name: '', action: '', actionOpen: false, attr: '', attrOpen: false, query: '', op: '', opOpen: false, val: '', valOpen: false, traffic: 0 };
+    PAGE.innerHTML = FR.deskPage(); FW.innerHTML = FR.deskFly(); PV.innerHTML = FR.deskPreview(); SN.innerHTML = FR.snack('snk'); draw();
+  };
+  let q = null;
+  const typeQuery = (text, ms) => { clearTimeout(q); let i = 0; const t = () => { set({ query: text.slice(0, ++i) }); if (i < text.length) q = setTimeout(t, ms); }; t(); };
+  const NAME = 'Fraudulent IP addresses';
+
+  const STEPS = [
+    [() => { FW.classList.remove('on'); PV.classList.remove('on'); DIM.style.opacity = 0; SN.classList.remove('on'); build(); cam(OVER); move(900, 640); }, 1500],
+    [() => cam(PAGEV), 1100],
+    [() => point('#addRule', .5, .55), 900],
+    [() => click(), 450],
+    [() => { DIM.style.opacity = 1; FW.classList.add('on'); cam(WIN); }, 1300],
+    [() => { cam(FORM, 2); point('#fName', .3); }, 1000],
+    [() => { click(); typeInto($('#fName'), NAME, 50, () => { S.name = NAME; }); }, 1700],
+    [() => { S.name = NAME; point('#aSel .sel', .5); }, 700],
+    [() => { click(); set({ actionOpen: true }); }, 800],
+    [() => point('#aSel [data-o="0"]', .4), 600],
+    [() => { click(); set({ action: 'Block payment', actionOpen: false }); }, 700],
+    [() => point('#attrSel .sel', .5), 700],
+    [() => { click(); set({ attrOpen: true }); }, 700],
+    [() => point('#attrSel .srch', .4), 500],
+    [() => { click(); typeQuery('ip_a', 90); }, 800],
+    [() => point('#attrSel [data-o="0"]', .4), 500],
+    [() => { clearTimeout(q); click(); set({ attr: 'ip_address', attrOpen: false, query: '' }); }, 600],
+    [() => point('#opSel .sel', .5), 600],
+    [() => { click(); set({ opOpen: true }); }, 700],
+    [() => point('#opSel [data-o="1"]', .4), 500],
+    [() => { click(); set({ op: 'is one of', opOpen: false }); }, 600],
+    [() => point('#valSel .sel', .5), 600],
+    [() => { click(); set({ valOpen: true }); }, 800],
+    [() => point('#valSel [data-o="0"]', .4), 500],
+    [() => { click(); set({ val: 'IP blacklist', valOpen: false, traffic: 1 }); }, 1300],
+    [() => { cam(WIN); point('#testBtn'); }, 1100],
+    [() => click(), 450],
+    [() => { // the preview opens over the form, then the form closes behind it
+      PV.classList.add('on'); setTimeout(() => { FW.style.transition = 'none'; FW.classList.remove('on'); FW.offsetWidth; FW.style.transition = ''; }, 500);
+      cam([PX, FY + 40, 760, 520], 1); move(PX + 640, FY + 420); }, 2800],
+    [() => { cam([PX, FY, 1016, 810]); point('#addBtn'); }, 1200],
+    [() => click(), 450],
+    [() => { // the rule is added: it is at the top of the Rules list
+      PV.classList.remove('on'); DIM.style.opacity = 0; $('#rrows').insertAdjacentHTML('afterbegin', FR.newRow()); $('#newrule').classList.add('glow');
+      cam([760, 20, 712, 560]); move(1300, 640); setTimeout(() => SN.classList.add('on'), 400); }, 4400],
+    [() => { $('#newrule').classList.remove('glow'); SN.classList.remove('on'); }, 900],
+  ];
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { build(); set({ name: NAME, action: 'Block payment', attr: 'ip_address', op: 'is one of', val: 'IP blacklist', traffic: 1 }); DIM.style.opacity = 1; FW.classList.add('on'); CUR.style.display = 'none'; cam(WIN); return; }
+  // The page's steps: open Fraud control and add a rule, choose the payments to block, preview, add
+  const GROUPS = STEPS.map((s, k) => k < 5 ? 0 : k < 25 ? 1 : k < 29 ? 2 : 3);
+  build();
+  Player(STEPS, GROUPS, { still: () => [CAM, CUR, DIM, FW, PV, SN], settle: () => { typeInto.stop(); clearTimeout(q); draw(); } });
+})();
+</script>
+</body>
+</html>

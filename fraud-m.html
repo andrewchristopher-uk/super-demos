@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=375,initial-scale=1">
+<title>Fraud control demo, mobile</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&family=Fira+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="portal/portal.css">
+<style>
+/* The Super Business Portal's Fraud control page on a phone, in HTML. The status bar comes from the page's phone */
+html,body{margin:0;height:100%;overflow:hidden;background:#fff}
+#scr{position:absolute;left:0;top:0;width:375px;height:766px;overflow:hidden;transform-origin:0 0}
+#list{position:absolute;left:0;top:0;width:375px;transition:transform .6s cubic-bezier(.45,0,.2,1)}
+.sheet{position:absolute;left:0;top:0;width:375px;height:766px;z-index:2;transform:translateY(100%);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.sheet.on{transform:none}
+#pwin{z-index:3}
+#mrb .tile{padding:16px}
+#mrb .cond{min-height:150px!important}
+#snackw{position:absolute;z-index:6;left:27px;top:10px;opacity:0;transform:translateY(-12px);transition:opacity .3s,transform .4s cubic-bezier(.2,.8,.2,1)}
+#snackw.on{opacity:1;transform:none}
+#tap{position:absolute;z-index:9;left:187px;top:400px;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:rgba(48,215,209,.32);box-shadow:inset 0 0 0 2px rgba(28,180,175,.5);opacity:0;transform:scale(.6);transition:opacity .2s,transform .25s,left .55s cubic-bezier(.45,0,.2,1),top .55s cubic-bezier(.45,0,.2,1);pointer-events:none}
+#tap.on{opacity:1;transform:scale(1)}
+#tap.press{animation:press .45s ease}
+@keyframes press{40%{transform:scale(.8)}100%{transform:scale(1)}}
+</style>
+</head>
+<body>
+<div id="scr">
+ <div id="list"></div>
+ <div class="sheet" id="fwin"></div>
+ <div class="sheet" id="pwin"></div>
+ <div id="snackw"></div>
+ <div id="tap"></div>
+</div>
+<script src="portal/icons.js"></script>
+<script src="portal/fr.js"></script>
+<script src="portal/engine.js"></script>
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const SCR = $('#scr'), LIST = $('#list'), FW = $('#fwin'), PV = $('#pwin'), SN = $('#snackw'), TAP = $('#tap');
+  let k = 1;
+  const fit = () => { k = innerWidth / 375; SCR.style.transform = `scale(${k})`; };
+  addEventListener('resize', fit); fit();
+  const at = (el, fx = .5, fy = .5) => { const r = el.getBoundingClientRect(), c = SCR.getBoundingClientRect(); return [(r.left - c.left + r.width * fx) / k, (r.top - c.top + r.height * fy) / k]; };
+  const put = (x, y) => { if (!TAP.classList.contains('on')) { TAP.style.transition = 'none'; TAP.style.left = x + 'px'; TAP.style.top = y + 'px'; TAP.offsetWidth; TAP.style.transition = ''; TAP.classList.add('on'); } else { TAP.style.left = x + 'px'; TAP.style.top = y + 'px'; } };
+  const tap = (sel, fx, fy) => { const el = typeof sel === 'string' ? $(sel) : sel; if (el) put(...at(el, fx, fy)); };
+  const press = () => { TAP.classList.remove('press'); TAP.offsetWidth; TAP.classList.add('press'); };
+  const lift = () => TAP.classList.remove('on', 'press');
+  let S;
+  const draw = () => { $('#mrb').innerHTML = FR.builder(S); };
+  const set = o => { Object.assign(S, o); draw(); };
+  const build = () => {
+    typeInto.stop();
+    S = { name: '', action: '', actionOpen: false, attr: '', attrOpen: false, query: '', op: '', opOpen: false, val: '', valOpen: false, traffic: 0 };
+    LIST.innerHTML = FR.mobList(); FW.innerHTML = FR.mobFly(); PV.innerHTML = FR.mobPreview(); SN.innerHTML = FR.snack('snk'); LIST.style.transform = ''; draw();
+  };
+  let q = null;
+  const typeQuery = (text, ms) => { clearTimeout(q); let i = 0; const t = () => { set({ query: text.slice(0, ++i) }); if (i < text.length) q = setTimeout(t, ms); }; t(); };
+  const NAME = 'Fraudulent IP addresses';
+  const STEPS = [
+    [() => { FW.classList.remove('on'); PV.classList.remove('on'); SN.classList.remove('on'); build(); lift(); }, 1300],
+    [() => { LIST.style.transform = 'translateY(-150px)'; }, 900],
+    [() => tap('#mAdd'), 700],
+    [() => press(), 450],
+    [() => { lift(); FW.classList.add('on'); }, 1000],
+    [() => tap('#fName', .4), 600],
+    [() => { press(); typeInto($('#fName'), NAME, 50); }, 1700],
+    [() => { S.name = NAME; tap('#aSel .sel'); }, 600],
+    [() => { press(); set({ actionOpen: true }); }, 800],
+    [() => tap('#aSel [data-o="0"]', .4), 500],
+    [() => { press(); set({ action: 'Block payment', actionOpen: false }); }, 700],
+    [() => tap('#attrSel .sel'), 600],
+    [() => { press(); set({ attrOpen: true }); }, 700],
+    [() => tap('#attrSel .srch', .4), 500],
+    [() => { press(); typeQuery('ip_a', 90); }, 800],
+    [() => tap('#attrSel [data-o="0"]', .4), 500],
+    [() => { clearTimeout(q); press(); set({ attr: 'ip_address', attrOpen: false, query: '' }); }, 600],
+    [() => tap('#opSel .sel'), 500],
+    [() => { press(); set({ opOpen: true }); }, 700],
+    [() => tap('#opSel [data-o="1"]', .4), 500],
+    [() => { press(); set({ op: 'is one of', opOpen: false }); }, 600],
+    [() => tap('#valSel .sel'), 500],
+    [() => { press(); set({ valOpen: true }); }, 800],
+    [() => tap('#valSel [data-o="0"]', .4), 500],
+    [() => { press(); set({ val: 'IP blacklist', valOpen: false, traffic: 1 }); }, 1200],
+    [() => tap('#mTest'), 700],
+    [() => press(), 450],
+    [() => { lift(); PV.classList.add('on'); setTimeout(() => { FW.style.transition = 'none'; FW.classList.remove('on'); FW.offsetWidth; FW.style.transition = ''; }, 500); }, 2600],
+    [() => tap('#mAddBtn'), 800],
+    [() => press(), 450],
+    [() => { lift(); PV.classList.remove('on'); $('#mrules').insertAdjacentHTML('afterbegin', FR.mNew()); $('#newrule').classList.add('glow'); LIST.style.transform = `translateY(${-($('#newrule').offsetTop - 100)}px)`; setTimeout(() => SN.classList.add('on'), 400); }, 3400],
+    [() => { $('#newrule').classList.remove('glow'); SN.classList.remove('on'); }, 1200],
+  ];
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { build(); set({ name: NAME, action: 'Block payment', attr: 'ip_address', op: 'is one of', val: 'IP blacklist', traffic: 1 }); FW.classList.add('on'); TAP.style.display = 'none'; return; }
+  const GROUPS = STEPS.map((s, n) => n < 5 ? 0 : n < 25 ? 1 : n < 29 ? 2 : 3);
+  build();
+  Player(STEPS, GROUPS, { still: () => [LIST, FW, PV, SN, TAP], settle: () => { typeInto.stop(); clearTimeout(q); draw(); } });
+})();
+</script>
+</body>
+</html>

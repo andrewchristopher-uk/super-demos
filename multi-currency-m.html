@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=375,initial-scale=1">
+<title>Multi-currency demo, mobile</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&family=Fira+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="portal/portal.css">
+<style>
+/* The Super Business Portal's Multi currency payout settings on a phone, in HTML. The status bar comes from the page's phone */
+html,body{margin:0;height:100%;overflow:hidden;background:#fff}
+#scr{position:absolute;left:0;top:0;width:375px;height:766px;overflow:hidden;transform-origin:0 0}
+#list{position:absolute;left:0;top:0;width:375px}
+.sheet{position:absolute;left:0;top:0;width:375px;height:766px;z-index:2;transform:translateY(100%);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.sheet.on{transform:none}
+#tap{position:absolute;z-index:9;left:187px;top:400px;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:rgba(48,215,209,.32);box-shadow:inset 0 0 0 2px rgba(28,180,175,.5);opacity:0;transform:scale(.6);transition:opacity .2s,transform .25s,left .55s cubic-bezier(.45,0,.2,1),top .55s cubic-bezier(.45,0,.2,1);pointer-events:none}
+#tap.on{opacity:1;transform:scale(1)}
+#tap.press{animation:press .45s ease}
+@keyframes press{40%{transform:scale(.8)}100%{transform:scale(1)}}
+</style>
+</head>
+<body>
+<div id="scr">
+ <div id="list"></div>
+ <div class="sheet" id="fwin"></div>
+ <div id="tap"></div>
+</div>
+<script src="portal/icons.js"></script>
+<script src="portal/mc.js"></script>
+<script src="portal/engine.js"></script>
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const SCR = $('#scr'), LIST = $('#list'), FW = $('#fwin'), TAP = $('#tap');
+  let k = 1;
+  const fit = () => { k = innerWidth / 375; SCR.style.transform = `scale(${k})`; };
+  addEventListener('resize', fit); fit();
+  const at = (el, fx = .5, fy = .5) => { const r = el.getBoundingClientRect(), c = SCR.getBoundingClientRect(); return [(r.left - c.left + r.width * fx) / k, (r.top - c.top + r.height * fy) / k]; };
+  const put = (x, y) => { if (!TAP.classList.contains('on')) { TAP.style.transition = 'none'; TAP.style.left = x + 'px'; TAP.style.top = y + 'px'; TAP.offsetWidth; TAP.style.transition = ''; TAP.classList.add('on'); } else { TAP.style.left = x + 'px'; TAP.style.top = y + 'px'; } };
+  const tap = (sel, fx, fy) => { const el = typeof sel === 'string' ? $(sel) : sel; if (el) put(...at(el, fx, fy)); };
+  const press = () => { TAP.classList.remove('press'); TAP.offsetWidth; TAP.classList.add('press'); };
+  const lift = () => TAP.classList.remove('on', 'press');
+  let S, q = null;
+  const draw = () => { $('#mcf').innerHTML = MC.form(S); };
+  const set = o => { Object.assign(S, o); draw(); };
+  const type = (key, text, ms) => { clearTimeout(q); let i = 0; const t = () => { set({ [key]: text.slice(0, ++i), car: key }); if (i < text.length) q = setTimeout(t, ms); else q = setTimeout(() => set({ car: '' }), 350); }; t(); };
+  const BSB = 'SUPRIE21', ACC = 'IE64 SUPR 9311 5248 2101 09';
+  const build = () => {
+    clearTimeout(q);
+    S = { cur: '', curOpen: false, cty: '', ctyOpen: false, pay: '', bsb: '', acc: '', file: false, car: '' };
+    LIST.innerHTML = MC.mobList(); FW.innerHTML = MC.mobFly(); draw(); scrollTo(0);
+  };
+  // The form scrolls so the field being filled sits in view above the footer
+  const scrollTo = y => { const sc = $('#mcScroll'); if (sc) sc.style.transform = y ? `translateY(${-y}px)` : ''; };
+  const showEl = sel => { const sc = $('#mcScroll'), bd = sc.parentElement, el = $(sel); if (!el) return; const cur = -(new DOMMatrix(getComputedStyle(sc).transform).m42 || 0);
+    const top = (el.getBoundingClientRect().bottom - bd.getBoundingClientRect().top) / k + cur; const room = bd.clientHeight - 16; scrollTo(Math.max(0, top - room)); };
+  const enable = id => { const e = $(id); e.classList.remove('dis'); e.classList.add('dark'); };
+
+  const STEPS = [
+    [() => { FW.classList.remove('on'); build(); lift(); }, 1300],
+    [() => tap('#mAddCur', .3), 700],
+    [() => press(), 450],
+    [() => { lift(); FW.classList.add('on'); }, 900],
+    [() => tap('#curSel .sel', .5), 550],
+    [() => { press(); set({ curOpen: true }); }, 650],
+    [() => tap('#curSel [data-o="0"]', .3), 450],
+    [() => { press(); set({ cur: 'EUR', curOpen: false }); }, 550],
+    [() => tap('#ctySel .sel', .5), 500],
+    [() => { press(); set({ ctyOpen: true }); }, 650],
+    [() => tap('#ctySel [data-o="0"]', .3), 450],
+    [() => { press(); set({ cty: 'Ireland', ctyOpen: false }); showEl('.rads'); }, 800],
+    [() => tap('#rAud i'), 500],
+    [() => { press(); set({ pay: 'EUR' }); setTimeout(() => showEl('#fAcc'), 100); }, 1000],
+    [() => tap('#fBsb', .3), 500],
+    [() => { press(); type('bsb', BSB, 80); }, 1000],
+    [() => tap('#fAcc', .3), 400],
+    [() => { press(); type('acc', ACC, 45); }, 1500],
+    [() => { lift(); showEl('#drop'); setTimeout(() => tap('#drop b'), 650); }, 1300],
+    [() => { press(); set({ file: true }); showEl('.file'); }, 1100],
+    [() => { enable('#mConfirm'); tap('#mConfirm'); }, 800],
+    [() => press(), 450],
+    [() => { // the currency is added: it is in the list, pending until the bank account is checked
+      lift(); FW.classList.remove('on'); $('#mcards').insertAdjacentHTML('beforeend', MC.mNew()); $('#newcur').classList.add('glow'); }, 3000],
+    [() => $('#newcur').classList.remove('glow'), 1200],
+  ];
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { build(); set({ cur: 'EUR', cty: 'Ireland', pay: 'EUR', bsb: BSB, acc: ACC }); FW.classList.add('on'); TAP.style.display = 'none'; return; }
+  // The page's steps: add a new currency, add a bank account in it, see it in the list
+  const GROUPS = STEPS.map((s, n) => n < 4 ? 0 : n < 22 ? 1 : 2);
+  build();
+  Player(STEPS, GROUPS, { still: () => [LIST, FW, TAP], settle: () => { clearTimeout(q); if (S.bsb) S.bsb = BSB; if (S.acc) S.acc = ACC; S.car = ''; draw(); if (S.file) showEl('.file'); lift(); } });
+})();
+</script>
+</body>
+</html>

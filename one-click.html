@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<script>
+/* Demos page: when this demo plays inside another page, it never scrolls that page.
+   Focusing a field doesn't scroll, and scrollIntoView only scrolls the boxes inside this demo */
+if (window.parent !== window) (() => {
+  const focus = HTMLElement.prototype.focus;
+  HTMLElement.prototype.focus = function (o) { return focus.call(this, Object.assign({}, o, { preventScroll: true })); };
+  Element.prototype.scrollIntoView = function (o) {
+    const block = o === false ? 'end' : (o && typeof o === 'object' && o.block) || 'start';
+    const delta = (r, top, bottom) => block === 'nearest' ? (r.top < top ? r.top - top : r.bottom > bottom ? r.bottom - bottom : 0)
+      : block === 'center' ? r.top + r.height / 2 - (top + bottom) / 2 : block === 'end' ? r.bottom - bottom : r.top - top;
+    for (let p = this.parentElement; p && p !== document.body && p !== document.documentElement; p = p.parentElement) {
+      const cs = getComputedStyle(p);
+      if (/(auto|scroll|hidden)/.test(cs.overflowY) && p.scrollHeight > p.clientHeight) { const pr = p.getBoundingClientRect(); p.scrollTop += delta(this.getBoundingClientRect(), pr.top, pr.bottom); }
+    }
+    const se = document.scrollingElement;
+    if (se && se.scrollHeight > se.clientHeight) window.scrollBy(0, delta(this.getBoundingClientRect(), 0, innerHeight));
+  };
+})();
+</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=375,initial-scale=1">
+<title>1-Click Checkout demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Figtree:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* 1-Click Checkout, built in HTML from Daniele's One Click Express designs (Safe space file, Super express checkout, Scenario 2: Super member, not recognised).
+   Drawn at 375 x 766 under the page's 44px status bar, and scaled to the frame it is shown in */
+:root{padding:0!important;--ink:#1e0032;--muted:#9794aa;--grey:#f5f4f7;--line:#e6e4ec;--green:#1b5e20;--soft:#f9f7fd;--chip:#efeaf9;--purple:#5c4bbc;--ease:cubic-bezier(.2,.8,.2,1)}
+html,body{margin:0;height:100%;overflow:hidden;background:#000}
+*{box-sizing:border-box}
+#scr{position:absolute;left:0;top:0;width:375px;height:766px;overflow:hidden;transform-origin:0 0;background:#fff;font-family:Poppins,system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+.a{position:absolute}
+/* The merchant's header, as in the Checkout demo */
+.mh{left:0;top:0;width:375px;height:56px;background:#000;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 18px;font-family:Figtree,system-ui,sans-serif;z-index:1}
+.mh b{font-weight:700;font-size:17.6px;letter-spacing:1.2px;text-transform:uppercase}
+.mh span{display:flex;align-items:center;gap:5px;font-weight:500;font-size:10px}
+.mh svg{width:14px;height:14px}
+/* Pages: the cart, then the order confirmation. One fades in on top while the other waits beneath, so no blank frame shows */
+.pg{position:absolute;left:0;top:56px;width:375px;height:710px;background:#fff;opacity:0;z-index:0}
+.pg.on{opacity:1;z-index:1}
+/* The loop restarts through white, so the confirmation never shows through the cart */
+#veil{position:absolute;left:0;top:56px;width:375px;height:710px;background:#fff;opacity:0;transition:opacity .22s ease;z-index:8;pointer-events:none}
+#veil.on{opacity:1}
+h1{position:absolute;left:24px;top:24px;margin:0;font:600 30px/38px Poppins;letter-spacing:-.3px}
+.item{position:absolute;left:24px;width:327px;height:56px;display:flex;align-items:center;gap:16px}
+.thumb{width:56px;height:56px;border-radius:12px;background:var(--grey);display:grid;place-items:center;color:#66627f;flex:none}
+.thumb svg{width:28px;height:28px}
+.item .nm{flex:1;font:600 14px/21px Poppins}
+.item .nm small{display:block;font-weight:400;color:var(--muted);font-size:14px}
+.item .pr{font:400 14px/21px Poppins}
+.tot{position:absolute;left:24px;top:273px;width:327px;display:flex;justify-content:space-between;font:600 16px/24px Poppins}
+.rule{position:absolute;left:24px;width:327px;height:1px;background:var(--line)}
+.xc{position:absolute;left:24px;top:400px;width:327px;height:161px;border-radius:20px;background:var(--soft);box-shadow:inset 0 0 0 1px var(--purple);padding:17px 17px 0}
+.xc .hd{display:flex;justify-content:space-between;align-items:center;font:600 16px/24px Poppins}
+.xc .hd img{height:12px}
+.pws{margin-top:16px;height:61px;border-radius:16px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;gap:7px;font:600 18px/24px Poppins}
+.pws img{height:19px;margin-top:3px}
+.cb{margin-top:9px;display:flex;align-items:center;justify-content:center;gap:6px;font:600 12px/16px Poppins;color:var(--green)}
+.cb svg{width:14px;height:14px}
+.or{position:absolute;left:24px;top:573px;width:327px;text-align:center;font:400 14px/21px Poppins;color:var(--muted)}
+.or:before,.or:after{content:"";position:absolute;top:10px;width:136px;height:1px;background:var(--line)}
+.or:before{left:0}.or:after{right:0}
+.sec{position:absolute;left:24px;top:606px;width:327px;height:64px;border-radius:16px;box-shadow:inset 0 0 0 1px #66627f;display:grid;place-items:center;font:600 16px/24px Poppins}
+/* Super's drawer over the cart */
+#scrim{position:absolute;inset:0;background:rgba(30,0,50,.5);opacity:0;transition:opacity .35s ease;z-index:4}
+#scrim{pointer-events:none}#scrim.on{opacity:1;pointer-events:auto}
+#dr{position:absolute;left:0;bottom:0;width:375px;height:428px;background:#fff;border-radius:24px 24px 0 0;transform:translateY(105%);transition:transform .45s var(--ease),height .45s var(--ease);z-index:5;overflow:hidden}
+#dr.on{transform:none}
+#dr .hdl{position:absolute;left:171px;top:8px;width:33px;height:4px;border-radius:2px;background:#d4d2dd}
+#dr .logo{position:absolute;left:24px;top:30px;height:15px}
+#dr .x{position:absolute;right:20px;top:26px;width:22px;height:22px;color:#66627f}
+.pn{position:absolute;left:0;top:0;width:375px;height:100%;opacity:0;visibility:hidden;transition:opacity .15s ease,visibility 0s linear .15s}
+.pn.on{opacity:1;visibility:visible;transition:opacity .22s ease .14s,visibility 0s}
+.pn h2{position:absolute;left:24px;margin:0;font:600 24px/32px Poppins}
+.pn .sub{position:absolute;left:24px;width:327px;margin:0;font:400 14px/21px Poppins;color:var(--muted)}
+.lbl{position:absolute;left:24px;font:600 12px/16px Poppins}
+.fld{position:absolute;left:24px;width:327px;height:52px;border-radius:12px;box-shadow:inset 0 0 0 1px #66627f;display:flex;align-items:center;padding:0 16px;font:400 14px/21px Poppins}
+.fld.foc{box-shadow:inset 0 0 0 2px var(--ink)}
+.caret{display:inline-block;width:1.5px;height:18px;background:var(--ink);margin-left:1px;vertical-align:-4px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.rw{position:absolute;left:24px;width:327px;height:41px;border-radius:12px;background:var(--chip);display:flex;align-items:center;justify-content:center;gap:8px;font:600 14px/21px Poppins}
+.rw svg{width:16px;height:16px}
+.pri{position:absolute;left:24px;width:327px;height:64px;border-radius:16px;background:var(--ink);color:#fff;display:grid;place-items:center;font:600 16px/24px Poppins}
+.dg{position:absolute;top:174px;width:46px;height:56px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--line);display:grid;place-items:center;font:600 24px/32px Poppins}
+.dg.foc{box-shadow:inset 0 0 0 2px var(--ink)}
+.amt{position:absolute;left:16px;top:83px;font:600 30px/38px Poppins}
+.was{position:absolute;left:16px;top:123px;font:400 14px/21px Poppins;color:var(--muted)}
+.was s{margin-right:8px}
+.was b{font-weight:600;color:var(--green)}
+.det{position:absolute;left:16px;top:164px;width:343px;height:264px;border-radius:16px;background:var(--grey);padding:0 8px}
+.row{height:66px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row i{width:36px;height:36px;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none}
+.row i svg{width:18px;height:18px}
+.row div{flex:1;font:400 14px/21px Poppins;white-space:nowrap}
+.row small{display:block;font-size:12px;line-height:16px;color:var(--muted)}
+.row em{font-style:normal;font-weight:600;font-size:14px}
+.row>svg{width:16px;height:16px;color:var(--muted)}
+.pill{position:absolute;left:16px;top:448px;width:128px;height:56px;border-radius:16px;background:var(--grey);display:flex;align-items:center;justify-content:center;gap:7px;font:600 12px/16px Poppins}
+.visa{width:30px;height:19px;display:block}
+.pill svg{width:12px;height:12px}
+#pay{position:absolute;left:156px;top:448px;width:203px;height:56px;border-radius:16px;background:var(--ink);color:#fff;display:grid;place-items:center;font:600 16px/24px Poppins}
+.spin{width:20px;height:20px;border-radius:50%;border:2.5px solid rgba(255,255,255,.3);border-top-color:#fff;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* Order confirmed */
+.ok{position:absolute;left:24px;top:56px;width:28px;height:28px}
+.ty{position:absolute;left:24px;top:104px;margin:0;font:600 24px/32px Poppins}
+.tyd{position:absolute;left:24px;top:140px;width:327px;margin:0;font:400 14px/21px Poppins;color:#66627f}
+.sr{position:absolute;left:24px;top:198px;width:327px;border-radius:16px;background:var(--chip);padding:17px}
+.sr img{height:14px;display:block;margin-bottom:12px}
+.sr p{margin:0;display:flex;justify-content:space-between;font:400 14px/21px Poppins;color:#66627f;padding:5px 0}
+.sr p b{font-weight:600;color:var(--ink)}
+.sr .nt{display:block;margin-top:6px;color:#66627f}
+.cs{position:absolute;left:24px;top:612px;width:327px;height:52px;border-radius:10px;box-shadow:inset 0 0 0 1px #c8c6d4;display:grid;place-items:center;font:600 16px/24px Poppins}
+#tap{position:absolute;z-index:9;left:187px;top:400px;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:rgba(48,215,209,.32);box-shadow:inset 0 0 0 2px rgba(28,180,175,.5);opacity:0;transform:scale(.6);transition:opacity .2s,transform .25s,left .55s cubic-bezier(.45,0,.2,1),top .55s cubic-bezier(.45,0,.2,1);pointer-events:none}
+#tap.on{opacity:1;transform:scale(1)}
+#tap.press{animation:press .45s ease}
+@keyframes press{40%{transform:scale(.8)}100%{transform:scale(1)}}
+#tap.hint{opacity:1;transform:scale(1);animation:hint 1.4s ease-in-out infinite}
+@keyframes hint{0%,100%{box-shadow:inset 0 0 0 2px rgba(28,180,175,.5),0 0 0 0 rgba(48,215,209,.45)}50%{box-shadow:inset 0 0 0 2px rgba(28,180,175,.5),0 0 0 12px rgba(48,215,209,0)}}
+body.try #pws,body.try #email,body.try #cont,body.try #pay,body.try .cs,body.try #dr .x{cursor:pointer}
+body.ff *{transition:none!important}
+</style>
+</head>
+<body>
+<div id="scr">
+ <div class="a mh"><b>Harts of Stur</b><span><svg viewBox="0 0 256 256" fill="#fff" aria-hidden="true"><path d="M208,80H176V56a48,48,0,0,0-96,0V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80ZM96,56a32,32,0,0,1,64,0V80H96ZM208,208H48V96H208V208Z"/></svg>Secure Checkout</span></div>
+
+ <section class="pg on" id="cart">
+  <h1>Your cart</h1>
+  <div class="item" style="top:91px"><span class="thumb"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 24V9M4 18h24v6M28 18v-3a3 3 0 0 0-3-3H14v6"/><circle cx="9" cy="14" r="2.5"/></svg></span><span class="nm">Linen bedding set<small>Double</small></span><span class="pr">£189.00</span></div>
+  <div class="item" style="top:180px"><span class="thumb"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 8h20v16H6z"/><path d="M6 13h20M6 19h20M11 24v3M16 24v3M21 24v3"/></svg></span><span class="nm">Wool throw<small>Oatmeal</small></span><span class="pr">£39.75</span></div>
+  <div class="rule" style="top:256px"></div>
+  <div class="tot"><span>Total</span><span>£228.75</span></div>
+  <div class="xc"><div class="hd">Express checkout<img src="portal/wordmark-navy.svg" alt="super."></div>
+   <div class="pws" id="pws">Pay with <img src="portal/wordmark.svg" alt="super."></div>
+   <div class="cb"><svg viewBox="0 0 256 256" fill="currentColor"><path d="M243.31,136,144,36.69A15.86,15.86,0,0,0,132.69,32H40a8,8,0,0,0-8,8v92.69A15.86,15.86,0,0,0,36.69,144L136,243.31a16,16,0,0,0,22.63,0l84.68-84.68a16,16,0,0,0,0-22.63Zm-96,96L48,132.69V48h84.69L232,147.31ZM96,84A12,12,0,1,1,84,72,12,12,0,0,1,96,84Z"/></svg>Get £6.86 back when you pay with Super</div></div>
+  <div class="or">or</div>
+  <div class="sec">Checkout</div>
+ </section>
+
+ <section class="pg" id="done">
+  <svg class="ok" viewBox="0 0 28 28" fill="none" stroke="#1e0032" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="14" r="12.5"/><path d="m9 14.5 3.3 3.3L19 11"/></svg>
+  <h2 class="ty">Thanks, Sam</h2>
+  <p class="tyd">Order #1042 is confirmed. We’ve emailed your receipt.</p>
+  <div class="sr"><img src="portal/wordmark-navy.svg" alt="super.">
+   <p>Saved today<b>£9.52</b></p>
+   <p>Rewards earned<b>£6.86</b></p>
+   <p class="nt">Paid with Visa •••• 4242 via Super. We’ll remember this device, so next time you skip the email.</p></div>
+  <div class="cs">Continue shopping</div>
+ </section>
+
+ <div id="scrim"></div>
+ <div id="dr">
+  <span class="hdl"></span><img class="logo" src="portal/wordmark-navy.svg" alt="super."><svg class="x" viewBox="0 0 256 256" fill="currentColor"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></svg>
+  <div class="pn" id="pEmail">
+   <h2 style="top:76px">Pay with Super</h2>
+   <p class="sub" style="top:114px">Enter your email and we’ll text a code to the mobile on your Super account.</p>
+   <span class="lbl" style="top:180px">Email or phone number</span>
+   <div class="fld" id="email" style="top:200px"><span class="grow"></span></div>
+   <div class="rw" style="top:265px"><svg viewBox="0 0 256 256" fill="currentColor"><path d="M243.31,136,144,36.69A15.86,15.86,0,0,0,132.69,32H40a8,8,0,0,0-8,8v92.69A15.86,15.86,0,0,0,36.69,144L136,243.31a16,16,0,0,0,22.63,0l84.68-84.68a16,16,0,0,0,0-22.63Zm-96,96L48,132.69V48h84.69L232,147.31ZM96,84A12,12,0,1,1,84,72,12,12,0,0,1,96,84Z"/></svg>£9.52 off and £6.86 back on this order</div>
+   <div class="pri" id="cont" style="top:324px">Continue</div>
+  </div>
+  <div class="pn" id="pCode">
+   <h2 style="top:76px">Pay faster with Super</h2>
+   <p class="sub" style="top:114px">We sent a code to •••• 123, the mobile on your Super account for sam@example.com.</p>
+   <div class="dg" style="left:24px"></div><div class="dg" style="left:80px"></div><div class="dg" style="left:136px"></div><div class="dg" style="left:192px"></div><div class="dg" style="left:248px"></div><div class="dg" style="left:304px"></div>
+   <div class="rw" style="top:248px"><svg viewBox="0 0 256 256" fill="currentColor"><path d="M243.31,136,144,36.69A15.86,15.86,0,0,0,132.69,32H40a8,8,0,0,0-8,8v92.69A15.86,15.86,0,0,0,36.69,144L136,243.31a16,16,0,0,0,22.63,0l84.68-84.68a16,16,0,0,0,0-22.63Zm-96,96L48,132.69V48h84.69L232,147.31ZM96,84A12,12,0,1,1,84,72,12,12,0,0,1,96,84Z"/></svg>£9.52 off and £6.86 back on this order</div>
+  </div>
+  <div class="pn" id="pPay">
+   <p class="sub" style="top:60px;left:16px">Pay Harts of Stur</p>
+   <div class="amt">£219.23</div>
+   <div class="was"><s>£228.75</s><b>£9.52 saved</b></div>
+   <div class="det">
+    <div class="row"><i><svg viewBox="0 0 256 256" fill="currentColor"><path d="M128,64a40,40,0,1,0,40,40A40,40,0,0,0,128,64Zm0,64a24,24,0,1,1,24-24A24,24,0,0,1,128,128Zm0-112a88.1,88.1,0,0,0-88,88c0,31.4,14.51,64.68,42,96.25a254.19,254.19,0,0,0,41.45,38.3,8,8,0,0,0,9.18,0A254.19,254.19,0,0,0,174,200.25c27.45-31.57,42-64.85,42-96.25A88.1,88.1,0,0,0,128,16Zm0,206c-16.53-13-72-60.75-72-118a72,72,0,0,1,144,0C200,161.23,144.53,209,128,222Z"/></svg></i><div><small>Deliver to</small>Sam Taylor, 12 Example Road, N1 1AA</div></div>
+    <div class="row"><i><svg viewBox="0 0 256 256" fill="currentColor"><path d="M247.42,117l-14-35A15.93,15.93,0,0,0,218.58,72H184V64a8,8,0,0,0-8-8H24A16,16,0,0,0,8,72V184a16,16,0,0,0,16,16H41a32,32,0,0,0,62,0h50a32,32,0,0,0,62,0h17a16,16,0,0,0,16-16V120A7.94,7.94,0,0,0,247.42,117ZM184,88h34.58l9.6,24H184ZM24,72H168v64H24ZM72,208a16,16,0,1,1,16-16A16,16,0,0,1,72,208Zm81-24H103a32,32,0,0,0-62,0H24V152H168v12.31A32.11,32.11,0,0,0,153,184Zm31,24a16,16,0,1,1,16-16A16,16,0,0,1,184,208Zm48-24H215a32.06,32.06,0,0,0-31-24V128h48Z"/></svg></i><div><small>Delivery</small>Standard · 2–3 working days</div><em>Free</em></div>
+    <div class="row"><i><svg viewBox="0 0 256 256" fill="currentColor"><path d="M224,48H32A16,16,0,0,0,16,64V192a16,16,0,0,0,16,16H224a16,16,0,0,0,16-16V64A16,16,0,0,0,224,48Zm0,16V88H32V64Zm0,128H32V104H224v88Zm-16-24a8,8,0,0,1-8,8H168a8,8,0,0,1,0-16h32A8,8,0,0,1,208,168Zm-64,0a8,8,0,0,1-8,8H120a8,8,0,0,1,0-16h16A8,8,0,0,1,144,168Z"/></svg></i><div><small>Billing address</small>Same as delivery address</div></div>
+    <div class="row"><i><svg viewBox="0 0 256 256" fill="currentColor"><path d="M230.92,212c-15.23-26.33-38.7-45.21-66.09-54.16a72,72,0,1,0-73.66,0C63.78,166.78,40.31,185.66,25.08,212a8,8,0,1,0,13.85,8c18.84-32.56,52.14-52,89.07-52s70.23,19.44,89.07,52a8,8,0,1,0,13.85-8ZM72,96a56,56,0,1,1,56,56A56.06,56.06,0,0,1,72,96Z"/></svg></i><div><small>Contact</small>sam@example.com</div></div>
+   </div>
+   <div class="pill"><img class="visa" src="portal/brand/visa.svg" alt="Visa">•••• 4242<svg viewBox="0 0 256 256" fill="currentColor"><path d="M213.66,165.66a8,8,0,0,1-11.32,0L128,91.31,53.66,165.66a8,8,0,0,1-11.32-11.32l80-80a8,8,0,0,1,11.32,0l80,80A8,8,0,0,1,213.66,165.66Z"/></svg></div>
+   <div id="pay">Pay £219.23</div>
+  </div>
+ </div>
+ <div id="veil"></div>
+ <div id="tap"></div>
+</div>
+<script src="portal/engine.js"></script>
+<script>
+(() => {
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const SCR = $('#scr'), DR = $('#dr'), SCRIM = $('#scrim'), TAP = $('#tap');
+  let k = 1;
+  const fit = () => { k = innerWidth / 375; SCR.style.transform = `scale(${k})`; };
+  addEventListener('resize', fit); fit();
+  const at = (el, fx = .5, fy = .5) => { const r = el.getBoundingClientRect(), c = SCR.getBoundingClientRect(); return [(r.left - c.left + r.width * fx) / k, (r.top - c.top + r.height * fy) / k]; };
+  const put = (x, y) => { if (!TAP.classList.contains('on')) { TAP.style.transition = 'none'; TAP.style.left = x + 'px'; TAP.style.top = y + 'px'; TAP.offsetWidth; TAP.style.transition = ''; TAP.classList.add('on'); } else { TAP.style.left = x + 'px'; TAP.style.top = y + 'px'; } };
+  const tap = (sel, fx, fy) => put(...at($(sel), fx, fy));
+  const press = () => { TAP.classList.remove('press'); TAP.offsetWidth; TAP.classList.add('press'); };
+  const lift = () => TAP.classList.remove('on', 'press');
+  // The drawer keeps its place at the bottom and changes height for each of Super's screens; Figma heights at 812, which sit the same against the bottom
+  const H = { pEmail: 428, pCode: 329, pPay: 544 };
+  const show = id => { $$('.pn').forEach(p => p.classList.toggle('on', p.id === id)); DR.style.height = H[id] + 'px'; };
+  const page = id => $$('.pg').forEach(p => p.classList.toggle('on', p.id === id));
+  let tt = null;
+  const type = (el, text, ms) => { clearTimeout(tt); const g = el.querySelector('.grow'); let i = 0; const s = () => { g.innerHTML = text.slice(0, i) + '<i class="caret"></i>'; if (i++ < text.length) tt = setTimeout(s, ms); }; s(); };
+  const reset = () => {
+    clearTimeout(tt); page('cart'); $('#veil').classList.remove('on'); SCRIM.classList.remove('on'); DR.classList.remove('on'); show('pEmail'); lift();
+    $('#email .grow').textContent = ''; $('#email').classList.remove('foc');
+    $$('.dg').forEach(d => { d.textContent = ''; d.classList.remove('foc'); });
+    $('#pay').textContent = 'Pay £219.23';
+  };
+  const code = '481526';
+  const digit = n => () => { const d = $$('.dg'); d.forEach(x => x.classList.remove('foc')); d[n].textContent = code[n]; if (d[n + 1]) d[n + 1].classList.add('foc'); };
+
+  const STEPS = [
+    [reset, 1600],
+    [() => tap('#pws'), 700],
+    [() => press(), 450],
+    [() => { lift(); SCRIM.classList.add('on'); DR.classList.add('on'); }, 900],
+    [() => tap('#email', .5), 550],
+    [() => { press(); $('#email').classList.add('foc'); type($('#email'), 'sam@example.com', 55); }, 1400],
+    [() => tap('#cont'), 550],
+    [() => { press(); clearTimeout(tt); $('#email .grow').textContent = 'sam@example.com'; }, 400],
+    [() => { lift(); show('pCode'); $$('.dg')[0].classList.add('foc'); }, 900],
+    [digit(0), 170], [digit(1), 170], [digit(2), 170], [digit(3), 170], [digit(4), 170], [() => { digit(5)(); $$('.dg').forEach(x => x.classList.remove('foc')); }, 600],
+    [() => show('pPay'), 2000],
+    [() => tap('#pay'), 650],
+    [() => press(), 400],
+    [() => { lift(); $('#pay').innerHTML = '<i class="spin"></i>'; }, 1000],
+    // The confirmation is in place under the drawer as it closes, so the two pages never show at once
+    [() => { page('done'); SCRIM.classList.remove('on'); DR.classList.remove('on'); }, 3600],
+    [() => $('#veil').classList.add('on'), 260],
+  ];
+  // The page's steps: tap Pay with Super, confirm with a code, pay in one tap, order placed
+  const GROUPS = STEPS.map((s, n) => n < 4 ? 0 : n < 15 ? 1 : n < 19 ? 2 : 3);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { reset(); SCRIM.classList.add('on'); DR.classList.add('on'); show('pPay'); TAP.style.display = 'none'; return; }
+
+  // Try it yourself: the same screens, moved on by the visitor's taps. A pulsing circle shows what to tap next
+  let T = false, busy = false;
+  const hint = sel => { TAP.classList.remove('on', 'press'); if (!sel) { TAP.classList.remove('hint'); return; } const [x, y] = at($(sel)); TAP.style.transition = 'none'; TAP.style.left = x + 'px'; TAP.style.top = y + 'px'; TAP.classList.add('hint'); };
+  const tryStart = () => { T = true; busy = false; document.body.classList.add('try'); reset(); hint('#pws'); };
+  const tryEnd = () => { T = false; busy = false; clearTimeout(tt); document.body.classList.remove('try'); TAP.classList.remove('hint'); TAP.style.transition = ''; };
+  const on = (sel, fn) => $(sel).addEventListener('click', e => { if (!T || busy) return; e.stopPropagation(); fn(); });
+  on('#pws', () => { SCRIM.classList.add('on'); DR.classList.add('on'); show('pEmail'); setTimeout(() => T && hint('#email'), 500); });
+  on('#email', () => { if ($('#email .grow').textContent) return; busy = true; hint(); $('#email').classList.add('foc'); type($('#email'), 'sam@example.com', 45); setTimeout(() => { busy = false; $('#email .grow').textContent = 'sam@example.com'; hint('#cont'); }, 45 * 16 + 200); });
+  on('#cont', () => { if (!$('#email .grow').textContent) { hint('#email'); return; } busy = true; hint(); show('pCode'); const d = $$('.dg'); d[0].classList.add('foc');
+    [0, 1, 2, 3, 4, 5].forEach(n => setTimeout(() => { if (!T) return; digit(n)(); if (n === 5) { d.forEach(x => x.classList.remove('foc')); setTimeout(() => { if (!T) return; show('pPay'); busy = false; setTimeout(() => T && hint('#pay'), 450); }, 600); } }, 500 + n * 170)); });
+  on('#pay', () => { busy = true; hint(); $('#pay').innerHTML = '<i class="spin"></i>'; setTimeout(() => { if (!T) return; page('done'); SCRIM.classList.remove('on'); DR.classList.remove('on'); busy = false; setTimeout(() => T && hint('.cs'), 500); }, 1000); });
+  on('.cs', () => { reset(); hint('#pws'); });
+  on('#dr .x', () => { SCRIM.classList.remove('on'); DR.classList.remove('on'); setTimeout(() => { if (!T) return; reset(); hint('#pws'); }, 450); });
+  SCRIM.addEventListener('click', () => { if (T && !busy && DR.classList.contains('on')) { SCRIM.classList.remove('on'); DR.classList.remove('on'); setTimeout(() => { if (!T) return; reset(); hint('#pws'); }, 450); } });
+  Player(STEPS, GROUPS, { try: tryStart, untry: tryEnd, still: () => [DR, SCRIM, TAP, ...$$('.pg'), ...$$('.pn')], settle: () => { clearTimeout(tt); const e = $('#email .grow'); if (e.textContent || e.innerHTML) e.textContent = 'sam@example.com'; lift(); } });
+})();
+</script>
+</body>
+</html>

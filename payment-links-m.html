@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=375,initial-scale=1">
+<title>Payment links demo, mobile</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&family=Fira+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="portal/portal.css">
+<style>
+/* The Super Business Portal's Payment links page on a phone, built in HTML from the Business Portal Refresh Figma file. The status bar comes from the page's phone */
+html,body{margin:0;height:100%;overflow:hidden;background:#fff}
+#scr{position:absolute;left:0;top:0;width:375px;height:766px;overflow:hidden;transform-origin:0 0}
+#list{position:absolute;left:0;top:0;width:375px;transition:transform .6s cubic-bezier(.45,0,.2,1)}
+/* The create form and the details slide up over the list, as the portal's full-screen sheets do on a phone */
+.sheet{position:absolute;left:0;top:0;width:375px;height:766px;z-index:2;transform:translateY(100%);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.sheet.on{transform:none}
+#mwin{z-index:3}
+#snackw{position:absolute;z-index:6;left:27px;top:10px;opacity:0;transform:translateY(-12px);transition:opacity .3s,transform .4s cubic-bezier(.2,.8,.2,1)}
+#snackw.on{opacity:1;transform:none}
+#mnew{transition:box-shadow .4s}
+#mnew.glow{box-shadow:0 0 0 2px #5C4BBC}
+#tap{position:absolute;z-index:9;left:187px;top:400px;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:rgba(48,215,209,.32);box-shadow:inset 0 0 0 2px rgba(28,180,175,.5);opacity:0;transform:scale(.6);transition:opacity .2s,transform .25s,left .55s cubic-bezier(.45,0,.2,1),top .55s cubic-bezier(.45,0,.2,1);pointer-events:none}
+#tap.on{opacity:1;transform:scale(1)}
+#tap.press{animation:press .45s ease}
+@keyframes press{40%{transform:scale(.8)}100%{transform:scale(1)}}
+</style>
+</head>
+<body>
+<div id="scr">
+ <div id="list"></div>
+ <div class="sheet" id="fwin"></div>
+ <div class="sheet" id="mwin"></div>
+ <div id="snackw"></div>
+ <div id="tap"></div>
+</div>
+<script src="portal/icons.js"></script>
+<script src="portal/pl.js"></script>
+<script src="portal/plpay.js"></script>
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const SCR = $('#scr'), LIST = $('#list'), FW = $('#fwin'), MW = $('#mwin'), SN = $('#snackw'), TAP = $('#tap');
+  // The demo is drawn at 375px and scaled to the frame it is shown in
+  let k = 1;
+  const fit = () => { k = innerWidth / 375; SCR.style.transform = `scale(${k})`; };
+  addEventListener('resize', fit); fit();
+  const at = (el, fx = .5, fy = .5) => { const r = el.getBoundingClientRect(), c = SCR.getBoundingClientRect(); return [(r.left - c.left + r.width * fx) / k, (r.top - c.top + r.height * fy) / k]; };
+  const put = (x, y) => { if (!TAP.classList.contains('on')) { TAP.style.transition = 'none'; TAP.style.left = x + 'px'; TAP.style.top = y + 'px'; TAP.offsetWidth; TAP.style.transition = ''; TAP.classList.add('on'); } else { TAP.style.left = x + 'px'; TAP.style.top = y + 'px'; } };
+  const tap = (sel, fx, fy) => { const el = typeof sel === 'string' ? $(sel) : sel; if (el) put(...at(el, fx, fy)); };
+  const press = () => { TAP.classList.remove('press'); TAP.offsetWidth; TAP.classList.add('press'); };
+  const lift = () => TAP.classList.remove('on', 'press');
+  const pane = n => { FW.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', +p.dataset.p === n)); $('#mstp').innerHTML = `Step ${n + 1} of 4:<em>${PL.STEP_NAMES[n]}</em>`; };
+  const enable = id => { const e = $(id); e.classList.remove('dis'); e.classList.add('dark'); };
+  const build = () => {
+    PL.stopTyping();
+    LIST.innerHTML = PL.mobList(); FW.innerHTML = PL.mobFly(); MW.innerHTML = PL.mobModal(); SN.innerHTML = PL.snack('snk');
+    LIST.style.transform = '';
+    const b = $('#mBrand'), m = $('#mBrands'), bd = b.closest('.bd');
+    m.style.top = (b.getBoundingClientRect().bottom - bd.getBoundingClientRect().top) / k + 4 + 'px';
+  };
+  const ft = n => FW.querySelectorAll('.pane')[n].querySelector('.ft .btn:last-child');
+
+  // The customer's phone takes over the screen while they pay
+  const C = PP.mount(SCR, { framed: false, place: r => { r.style.left = '0'; r.style.top = '0'; r.style.width = '375px'; r.style.height = '766px'; } });
+  const CUST = [
+    [() => { lift(); C.show(); }, 1500],
+    [() => C.tapLink(), 700], [() => C.press(), 450], [() => C.open(), 1500],
+    [() => C.scroll(), 1000], [() => C.tapBank(), 650], [() => { C.press(); C.pickBank(); }, 1000],
+    [() => C.tapGo(), 650], [() => C.press(), 400], [() => C.spin(), 900],
+    [() => C.bank(), 1300], [() => C.tapApprove(), 650], [() => C.press(), 400], [() => C.paid(), 2400],
+    [() => C.hide(), 600],
+  ];
+  const STEPS = [
+    [() => { FW.classList.remove('on'); MW.classList.remove('on'); SN.classList.remove('on'); C.reset(); build(); lift(); }, 1500],
+    [() => tap('#mNew'), 800],
+    [() => press(), 500],
+    [() => { lift(); FW.classList.add('on'); }, 1000],
+    [() => tap('#mRef', .5), 700],
+    [() => { press(); PL.type($('#mRef'), 'Hot Dogs Manchester Party', 55); }, 1800],
+    [() => tap('#mBrand', .5), 700],
+    [() => { press(); $('#mBrands').style.opacity = 1; }, 900],
+    [() => tap('#mBrands .mi', .3), 600],
+    [() => { press(); $('#mBrands').style.opacity = 0; PL.setVal($('#mBrand'), PL.brandVal()); }, 700],
+    [() => tap('#mAmt', .5), 600],
+    [() => { press(); PL.type($('#mAmt'), '2,450.99', 90); }, 1200],
+    [() => { enable('#mNext0'); tap('#mNext0'); }, 900],
+    [() => { press(); pane(1); }, 700],
+    [() => tap(FW.querySelectorAll('.pane')[1].querySelectorAll('.chipb')[3]), 700],
+    [() => { press(); $('#mProd').style.opacity = 1; enable('#mNext1'); }, 900],
+    [() => tap('#mNext1'), 700],
+    [() => { press(); pane(2); }, 800],
+    [() => tap(ft(2)), 400],
+    [() => { press(); pane(3); }, 700],
+    [() => tap(ft(3)), 500],
+    [() => press(), 450],
+    [() => { // the details open over the form, then the form goes; the new link is at the top of the list
+      lift(); MW.classList.add('on'); $('#mcards').insertAdjacentHTML('afterbegin', PL.mCard());
+      setTimeout(() => { FW.style.transition = 'none'; FW.classList.remove('on'); FW.offsetWidth; FW.style.transition = ''; }, 500); }, 2000],
+    [() => tap(MW.querySelector('.ft .dark span:last-child')), 900],
+    [() => { press(); $('#mShare').style.opacity = 1; }, 1500],
+    [() => tap(MW.querySelector('.ft .dark span:first-child')), 700],
+    [() => { press(); $('#mShare').style.opacity = 0; setTimeout(() => SN.classList.add('on'), 250); }, 2400],
+    [() => tap(MW.querySelector('.hd .x')), 900],
+    [() => { press(); SN.classList.remove('on'); MW.classList.remove('on'); setTimeout(lift, 300); }, 1000],
+    ...CUST,
+    [() => { LIST.style.transform = `translateY(${-($('#mnew').offsetTop - 110)}px)`; }, 900],
+    [() => $('#mnew').classList.add('glow'), 1200],
+    [() => PL.mPaid($('#mnew')), 2600],
+    [() => $('#mnew').classList.remove('glow'), 1200],
+  ];
+
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { build(); MW.classList.add('on'); TAP.style.display = 'none'; return; }
+  // The page's steps: create the payment link, share it, see it paid
+  const GROUPS = STEPS.map((s, n) => n < 22 ? 0 : n < 27 ? 1 : n < 29 + CUST.length ? 2 : 3);
+  const gMs = (g, from) => STEPS.reduce((a, s, n) => a + (GROUPS[n] === g && n >= from ? s[1] : 0), 0);
+  const say = m => { try { if (parent !== window) parent.postMessage(Object.assign({ type: 'demo' }, m), '*'); } catch (e) {} };
+  let i = 0, timer = null, shownG = -1, paused = false;
+  const tick = () => {
+    const n = i; STEPS[n][0]();
+    if (GROUPS[n] !== shownG) { shownG = GROUPS[n]; say({ ev: 'step', i: shownG, total: gMs(shownG, 0), left: gMs(shownG, n) }); }
+    i = (n + 1) % STEPS.length; timer = setTimeout(tick, STEPS[n][1]);
+  };
+  const run = from => {
+    clearTimeout(timer); paused = false; shownG = -1;
+    const els = [LIST, FW, MW, SN, TAP]; els.forEach(e => e.style.transition = 'none');
+    for (let n = 0; n < from; n++) STEPS[n][0]();
+    if (from) { PL.stopTyping(); const r = $('#mRef .grow'), a = $('#mAmt .grow'); if (r) r.textContent = 'Hot Dogs Manchester Party'; if (a) a.textContent = '2,450.99'; }
+    document.body.offsetWidth; els.forEach(e => e.style.transition = '');
+    i = from; tick();
+  };
+  addEventListener('message', e => {
+    const m = e.data || {}; if (m.type !== 'demo' || !m.cmd) return;
+    if (m.cmd === 'pause') { clearTimeout(timer); paused = true; }
+    if (m.cmd === 'play' && paused) { paused = false; tick(); }
+    if (m.cmd === 'restart') run(0);
+    if (m.cmd === 'jump') run(Math.max(0, GROUPS.indexOf(m.i)));
+  });
+  build();
+  Promise.all([document.fonts ? document.fonts.ready : 0, ...[...document.images].map(im => im.decode ? im.decode().catch(() => {}) : 0)]).then(() => { say({ ev: 'ready' }); if (!timer) run(0); });
+})();
+</script>
+</body>
+</html>

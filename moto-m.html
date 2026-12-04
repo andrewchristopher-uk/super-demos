@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=375,initial-scale=1">
+<title>Over the phone payments demo, mobile</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&family=Fira+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="portal/portal.css">
+<style>
+/* The Super Business Portal's Payment links page on a phone, built in HTML from the Business Portal Refresh Figma file. The status bar comes from the page's phone */
+html,body{margin:0;height:100%;overflow:hidden;background:#fff}
+#scr{position:absolute;left:0;top:0;width:375px;height:766px;overflow:hidden;transform-origin:0 0}
+#list{position:absolute;left:0;top:0;width:375px;transition:transform .6s cubic-bezier(.45,0,.2,1)}
+/* The create form and the details slide up over the list, as the portal's full-screen sheets do on a phone */
+.sheet{position:absolute;left:0;top:0;width:375px;height:766px;z-index:2;transform:translateY(100%);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.sheet.on{transform:none}
+#mwin{z-index:3}
+#snackw{position:absolute;z-index:6;left:27px;top:10px;opacity:0;transform:translateY(-12px);transition:opacity .3s,transform .4s cubic-bezier(.2,.8,.2,1)}
+#snackw.on{opacity:1;transform:none}
+#mnew{transition:box-shadow .4s}
+#mnew.glow{box-shadow:0 0 0 2px #5C4BBC}
+#tap{position:absolute;z-index:9;left:187px;top:400px;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:rgba(48,215,209,.32);box-shadow:inset 0 0 0 2px rgba(28,180,175,.5);opacity:0;transform:scale(.6);transition:opacity .2s,transform .25s,left .55s cubic-bezier(.45,0,.2,1),top .55s cubic-bezier(.45,0,.2,1);pointer-events:none}
+#tap.on{opacity:1;transform:scale(1)}
+#tap.press{animation:press .45s ease}
+@keyframes press{40%{transform:scale(.8)}100%{transform:scale(1)}}
+</style>
+</head>
+<body>
+<div id="scr">
+ <div id="list"></div>
+ <div class="sheet" id="fwin"></div>
+ <div class="sheet" id="mwin"></div>
+ <div id="snackw"></div>
+ <div id="tap"></div>
+</div>
+<script src="portal/icons.js"></script>
+<script src="portal/pl.js"></script>
+<script src="portal/mo.js"></script>
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const SCR = $('#scr'), LIST = $('#list'), FW = $('#fwin'), MW = $('#mwin'), SN = $('#snackw'), TAP = $('#tap');
+  // The demo is drawn at 375px and scaled to the frame it is shown in
+  let k = 1;
+  const fit = () => { k = innerWidth / 375; SCR.style.transform = `scale(${k})`; };
+  addEventListener('resize', fit); fit();
+  const at = (el, fx = .5, fy = .5) => { const r = el.getBoundingClientRect(), c = SCR.getBoundingClientRect(); return [(r.left - c.left + r.width * fx) / k, (r.top - c.top + r.height * fy) / k]; };
+  const put = (x, y) => { if (!TAP.classList.contains('on')) { TAP.style.transition = 'none'; TAP.style.left = x + 'px'; TAP.style.top = y + 'px'; TAP.offsetWidth; TAP.style.transition = ''; TAP.classList.add('on'); } else { TAP.style.left = x + 'px'; TAP.style.top = y + 'px'; } };
+  const tap = (sel, fx, fy) => { const el = typeof sel === 'string' ? $(sel) : sel; if (el) put(...at(el, fx, fy)); };
+  const press = () => { TAP.classList.remove('press'); TAP.offsetWidth; TAP.classList.add('press'); };
+  const lift = () => TAP.classList.remove('on', 'press');
+  const pane = n => { FW.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', +p.dataset.p === n)); $('#mstp').innerHTML = `Step ${n + 1} of ${PL.STEP_NAMES.length}:<em>${PL.STEP_NAMES[n]}</em>`; };
+  const enable = id => { const e = $(id); e.classList.remove('dis'); e.classList.add('dark'); };
+  const build = () => {
+    PL.stopTyping();
+    LIST.innerHTML = PL.mobList(); FW.innerHTML = PL.mobFly(); MW.innerHTML = PL.mobModal(); SN.innerHTML = PL.snack('snk');
+    LIST.style.transform = '';
+    const b = $('#mBrand'), m = $('#mBrands'), bd = b.closest('.bd');
+    m.style.top = (b.getBoundingClientRect().bottom - bd.getBoundingClientRect().top) / k + 4 + 'px';
+  };
+  const ft = n => FW.querySelectorAll('.pane')[n].querySelector('.ft .btn:last-child');
+
+  const STEPS = [
+    [() => { FW.classList.remove('on'); MW.classList.remove('on'); SN.classList.remove('on'); build(); PL.setVal($('#mBrand'), PL.brandVal()); lift(); }, 1200],
+    [() => tap('#mNew'), 600],
+    [() => press(), 400],
+    [() => { lift(); FW.classList.add('on'); }, 800],
+    [() => tap('#mRef', .5), 500],
+    [() => { press(); PL.type($('#mRef'), 'Hot dog order for Emma’s wedding', 38); }, 1500],
+    [() => tap('#mAmt', .5), 450],
+    [() => { press(); PL.type($('#mAmt'), '2,184.00', 70); }, 1000],
+    [() => { enable('#mNext0'); tap('#mNext0'); }, 700],
+    [() => { press(); pane(1); }, 550],
+    [() => tap(FW.querySelectorAll('.pane')[1].querySelectorAll('.chipb')[3]), 450],
+    [() => { press(); $('#mProd').style.opacity = 1; enable('#mNext1'); }, 500],
+    [() => tap('#mNext1'), 400],
+    [() => { press(); pane(2); }, 550],
+    [() => tap(ft(2)), 350],
+    [() => { press(); pane(3); }, 550],
+    [() => tap(ft(3)), 350],
+    [() => { press(); pane(4); }, 800],
+    [() => tap('#tName', .5), 500],
+    [() => { press(); PL.type($('#tName'), 'Emma Clarke', 50); }, 1000],
+    [() => tap('#tNum', .5), 400],
+    [() => { press(); PL.type($('#tNum'), '4242 4242 4242 4242', 40); }, 1300],
+    [() => tap('#tExp', .5), 400],
+    [() => { press(); PL.type($('#tExp'), '08/28', 70); }, 800],
+    [() => tap('#tCvc', .5), 400],
+    [() => { press(); PL.type($('#tCvc'), '123', 80); }, 900],
+    [() => tap('#mPay'), 700],
+    [() => press(), 450],
+    [() => { // the payment is taken: the form goes and the payment is at the top of the list, paid
+      lift(); FW.classList.remove('on'); $('#mcards').insertAdjacentHTML('afterbegin', PL.mCard()); PL.mPaid($('#mnew'));
+      LIST.style.transform = `translateY(${-($('#mnew').offsetTop - 110)}px)`; $('#mnew').classList.add('glow'); }, 3200],
+    [() => $('#mnew').classList.remove('glow'), 1000],
+  ];
+
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { build(); FW.classList.add('on'); pane(4); TAP.style.display = 'none'; return; }
+  // The page's steps: add the payment, key in the card, see it paid
+  const GROUPS = STEPS.map((s, n) => n < 18 ? 0 : n < 28 ? 1 : 2);
+  const gMs = (g, from) => STEPS.reduce((a, s, n) => a + (GROUPS[n] === g && n >= from ? s[1] : 0), 0);
+  const say = m => { try { if (parent !== window) parent.postMessage(Object.assign({ type: 'demo' }, m), '*'); } catch (e) {} };
+  let i = 0, timer = null, shownG = -1, paused = false;
+  const tick = () => {
+    const n = i; STEPS[n][0]();
+    if (GROUPS[n] !== shownG) { shownG = GROUPS[n]; say({ ev: 'step', i: shownG, total: gMs(shownG, 0), left: gMs(shownG, n) }); }
+    i = (n + 1) % STEPS.length; timer = setTimeout(tick, STEPS[n][1]);
+  };
+  const run = from => {
+    clearTimeout(timer); paused = false; shownG = -1;
+    const els = [LIST, FW, MW, SN, TAP]; els.forEach(e => e.style.transition = 'none');
+    for (let n = 0; n < from; n++) STEPS[n][0]();
+    if (from) { PL.stopTyping(); const r = $('#mRef .grow'), a = $('#mAmt .grow'); if (r) r.textContent = 'Hot dog order for Emma’s wedding'; if (a) a.textContent = '2,184.00'; }
+    document.body.offsetWidth; els.forEach(e => e.style.transition = '');
+    i = from; tick();
+  };
+  addEventListener('message', e => {
+    const m = e.data || {}; if (m.type !== 'demo' || !m.cmd) return;
+    if (m.cmd === 'pause') { clearTimeout(timer); paused = true; }
+    if (m.cmd === 'play' && paused) { paused = false; tick(); }
+    if (m.cmd === 'restart') run(0);
+    if (m.cmd === 'jump') run(Math.max(0, GROUPS.indexOf(m.i)));
+  });
+  build();
+  Promise.all([document.fonts ? document.fonts.ready : 0, ...[...document.images].map(im => im.decode ? im.decode().catch(() => {}) : 0)]).then(() => { say({ ev: 'ready' }); if (!timer) run(0); });
+})();
+</script>
+</body>
+</html>
