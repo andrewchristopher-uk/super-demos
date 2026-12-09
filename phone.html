@@ -5,13 +5,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Super demo</title>
-<!-- v2: frame behind the screen -->
+<!-- v3: no shadow, so no box shows around the phone -->
 <style>
 /* A demo in a phone, for embedding on a page: phone.html?d=loan-apply. The phone fits the embed and stays centred.
    Transparent around the phone, so it sits on any background */
 html,body{margin:0;height:100%;background:transparent;overflow:hidden}
 .stage{position:absolute;inset:0;display:grid;place-items:center}
-.phone{position:relative;aspect-ratio:405/834;height:min(100%, calc(100vw * 834 / 405));filter:drop-shadow(0 24px 32px rgba(30,0,50,.16))}
+.phone{position:relative;aspect-ratio:405/834;height:min(100%, calc(100vw * 834 / 405))}
 .phone img.fr{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
 .scr{position:absolute;z-index:1;left:3.704%;top:1.439%;width:92.593%;height:97.122%;border-radius:11.73%/5.43%;overflow:hidden;background:#f5f4f7}
 .scr img.sb{position:absolute;left:0;top:0;width:100%;z-index:2}
