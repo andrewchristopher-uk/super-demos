@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<script>if (window.parent !== window) (() => { const f = HTMLElement.prototype.focus; HTMLElement.prototype.focus = function (o) { return f.call(this, Object.assign({}, o, { preventScroll: true })); }; Element.prototype.scrollIntoView = function () {}; })();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=375,initial-scale=1">
+<title>Members portal demo</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="portal/shop.css">
+<style>
+/* Members portal, from Figma "Shoppers Portal Nova": rewards, brands to shop and the Super Credit balance */
+.brands{display:flex;gap:10px;overflow:hidden;margin:0 12px 12px}
+.br{flex:none;width:132px;background:#fff;border-radius:16px;padding:8px 8px 12px}
+.br .art{height:78px;border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:15px}
+.br .nm{font-size:13px;font-weight:600;margin:8px 4px 0}
+.br .sv{font-size:11.5px;color:var(--green);font-weight:600;margin:0 4px}
+.h2{font-size:16px;font-weight:700;margin:6px 16px 10px;display:flex;justify-content:space-between;align-items:center}
+</style>
+</head>
+<body>
+<div id="scr">
+ <div id="hdr"></div>
+ <section class="pg on" id="shop"><div class="body" id="sb">
+  <div class="title" style="font-size:22px;margin-top:18px">Hi Sam</div>
+  <div class="card" id="rw">
+   <div class="sm mut">Your rewards</div>
+   <div class="big" id="rwAmt">£12.05</div>
+   <div class="sm" style="margin-top:2px">Spend them with any brand that takes Super.</div>
+   <div class="li new" id="rwRow" style="margin-top:10px;border-top:1px solid var(--line);padding-top:12px"><div class="ic" style="background:var(--greenbg);color:var(--green)">+</div><div class="tx">Harts of Stur<small>Reward from today’s order</small></div><b style="color:var(--green)">+£1.23</b></div>
+  </div>
+  <div class="h2"><span>Brands to shop</span><span class="lnk">See all</span></div>
+  <div class="brands" id="brands">
+   <div class="br"><div class="art" style="background:#b4532a">Harts of Stur</div><div class="nm">Harts of Stur</div><div class="sv">5% rewards</div></div>
+   <div class="br" id="bBw"><div class="art" style="background:#2c6b4f">Bloom &amp; Wild</div><div class="nm">Bloom &amp; Wild</div><div class="sv">4% rewards</div></div>
+   <div class="br"><div class="art" style="background:#5c4bbc">Buyagift</div><div class="nm">Buyagift</div><div class="sv">3% rewards</div></div>
+   <div class="br"><div class="art" style="background:#111">adidas</div><div class="nm">adidas</div><div class="sv">2% rewards</div></div>
+  </div>
+  <div class="card row" style="padding:14px 16px"><div><div style="font-size:14px;font-weight:600">Gift cards</div><div class="sm mut">Save up to 20% on gift cards</div></div><span class="lnk">Browse</span></div>
+ </div></section>
+
+ <section class="pg" id="credit"><div class="body">
+  <div class="title" style="font-size:22px;margin-top:18px">Super Credit</div>
+  <div class="card">
+   <div class="sm mut">Total you owe</div>
+   <div class="big">£186.40</div>
+   <div class="bar"><b style="width:15.5%"></b></div>
+   <div class="row sm"><span>£1,013.60 available</span><span class="mut">£1,200 limit</span></div>
+   <div class="row" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)"><div class="sm"><b style="font-size:13px">£62.13</b> due on 28 Feb</div><span class="lnk">Pay early</span></div>
+  </div>
+  <div class="card">
+   <div style="font-size:14px;font-weight:600;margin-bottom:8px">Upcoming payments</div>
+   <div class="li"><div class="ic">1</div><div class="tx">28 Feb<small>Payment 1 of 3</small></div><b>£62.13</b></div>
+   <div class="li"><div class="ic">2</div><div class="tx">28 Mar<small>Payment 2 of 3</small></div><b>£62.13</b></div>
+   <div class="li"><div class="ic">3</div><div class="tx">28 Apr<small>Payment 3 of 3</small></div><b>£62.14</b></div>
+  </div>
+ </div></section>
+
+ <div id="veil"></div>
+ <div id="tap"></div>
+</div>
+<script src="portal/engine.js"></script>
+<script src="portal/shop.js"></script>
+<script>
+(() => {
+  const { $, $$, tap, press, lift, page, tabs } = Shop;
+  $('#hdr').innerHTML = Shop.header('shop');
+  const brands = x => [...$('#brands').children].forEach(b => { b.style.transition = 'transform .7s cubic-bezier(.2,.8,.2,1)'; b.style.transform = `translateX(${-x}px)`; });
+  const reset = () => { lift(); page('shop'); tabs('shop'); brands(0); $('#rwAmt').textContent = '£10.82'; $('#rwRow').style.display = 'none'; $('#veil').classList.remove('on'); };
+  const STEPS = [
+    [reset, 1400],
+    // Track rewards
+    [() => { $('#rwRow').style.display = ''; $('#rwAmt').textContent = '£12.05'; }, 2200],
+    // Discover brands
+    [() => tap('#bBw', .5, .5), 600],
+    [() => { brands(142); lift(); }, 1400],
+    [() => { brands(0); }, 1200],
+    // See the Super Credit balance and upcoming payments
+    [() => tap('.tabs i[data-t="credit"]'), 600],
+    [() => { press(); tabs('credit'); }, 300],
+    [() => { lift(); page('credit'); }, 3600],
+    [() => $('#veil').classList.add('on'), 260],
+  ];
+  // The steps: track rewards, discover brands, see the Super Credit balance and upcoming payments
+  const GROUPS = STEPS.map((s, n) => n < 2 ? 0 : n < 5 ? 1 : 2);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { reset(); $('#rwRow').style.display = ''; $('#rwAmt').textContent = '£12.05'; $('#tap').style.display = 'none'; return; }
+  Player(STEPS, GROUPS, { still: () => [Shop.TAP, ...$$('.pg')], settle: () => lift() });
+})();
+</script>
+</body>
+</html>

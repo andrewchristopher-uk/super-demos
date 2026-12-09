@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<script>if (window.parent !== window) (() => { const f = HTMLElement.prototype.focus; HTMLElement.prototype.focus = function (o) { return f.call(this, Object.assign({}, o, { preventScroll: true })); }; Element.prototype.scrollIntoView = function () {}; })();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=375,initial-scale=1">
+<title>Personal Loans: apply demo</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="portal/shop.css">
+<style>
+/* Personal Loans, apply. Built from the Super Credit application in Figma "Super Credit" (check eligibility, checking, your offer).
+   No loan screens exist in Figma. Figures are the representative example from Figma "Loan ads": £5,000 over 36 months,
+   £185.92 a month, 17.7% p.a. fixed, 21.8% APR representative, £6,693.12 total including a £250 fee */
+.wrap{position:absolute;left:0;top:104px;width:375px}
+.terms{display:flex;gap:6px;margin-top:10px}
+.terms i{font-style:normal;flex:1;height:44px;border-radius:12px;border:1.5px solid var(--line);display:grid;place-items:center;font-size:13px;font-weight:600;transition:border-color .2s ease,background .2s ease}
+.terms i.on{border-color:var(--ink);background:#faf9fc}
+.terms i small{display:block;font-size:10px;font-weight:500;color:var(--muted);line-height:10px;margin-top:-6px}
+.lab{font-size:13px;font-weight:600;margin:14px 0 8px}
+.mo{font-size:28px;font-weight:700;letter-spacing:-.01em}
+.mo small{font-size:14px;font-weight:500}
+.ill{width:56px;height:56px;border-radius:16px;background:var(--tealbg);display:grid;place-items:center;margin:4px auto 10px;color:#0e7d79}
+.ill svg{width:30px;height:30px}
+.ctr{text-align:center}
+.okc{width:64px;height:64px;border-radius:50%;background:var(--greenbg);color:var(--green);display:grid;place-items:center;margin:40px auto 14px}
+.okc svg{width:34px;height:34px}
+</style>
+</head>
+<body>
+<div id="scr">
+ <div class="fh"><img class="lg" src="portal/wordmark-navy.svg" alt="super."><div class="st" id="stp">Step 1: Your loan</div><div class="pb"><b class="on"></b><b></b><b></b></div></div>
+
+ <section class="pg on" id="amt"><div class="wrap">
+  <div class="title" style="margin-top:16px">How much would you like to borrow?</div>
+  <div class="card">
+   <div class="lab" style="margin-top:0">Amount</div>
+   <div class="fd" id="fAmt"><span style="margin-right:4px">£</span><span class="grow"></span></div>
+   <div class="sm mut" style="margin-top:6px">Borrow from £1,000 to £20,000</div>
+   <div class="lab">Over how long?</div>
+   <div class="terms" id="terms"><i>12<small>months</small></i><i>24<small>months</small></i><i data-n="36">36<small>months</small></i><i>48<small>months</small></i><i>60<small>months</small></i></div>
+  </div>
+  <div class="card" id="quote" style="opacity:0;transition:opacity .4s ease">
+   <div class="sm mut">Example monthly payment</div>
+   <div class="mo">£185.92<small> a month</small></div>
+   <div class="sm" style="margin:4px 0 14px">36 monthly payments. Representative 21.8% APR</div>
+   <div class="btn" id="go">Check my eligibility</div>
+   <div class="sm mut ctr" style="margin-top:10px">Checking won’t affect your credit score.</div>
+  </div>
+ </div></section>
+
+ <section class="pg" id="chk"><div class="wrap">
+  <div class="card ctr" style="margin-top:16px;padding:22px 20px">
+   <div class="ill"><svg viewBox="0 0 256 256" fill="currentColor"><path d="M213.66,82.34l-56-56A8,8,0,0,0,152,24H56A16,16,0,0,0,40,40V216a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V88A8,8,0,0,0,213.66,82.34ZM160,51.31,188.69,80H160ZM200,216H56V40h88V88a8,8,0,0,0,8,8h48V216Zm-42.34-82.34L139.6,151.72a28,28,0,1,0-11.31,11.31l18.06,18.06a8,8,0,0,0,11.32-11.32ZM112,148a12,12,0,1,1,12,12A12,12,0,0,1,112,148Z"/></svg></div>
+   <div style="font-size:17px;font-weight:700">Checking your eligibility</div>
+   <div class="sm" style="margin:6px 0 8px">This takes up to a minute.</div>
+   <div style="text-align:left;display:inline-block">
+    <div class="chk"><i class="ring" id="r1"></i>Checking your details</div>
+    <div class="chk"><i class="ring" id="r2"></i>Checking affordability</div>
+    <div class="chk"><i class="ring" id="r3"></i>Checking your identity</div>
+   </div>
+  </div>
+ </div></section>
+
+ <section class="pg" id="off"><div class="wrap">
+  <div style="margin:16px 16px 12px"><div style="font-size:15px;font-weight:600">You’re approved, Sam!</div><div style="font-size:22px;font-weight:700;line-height:28px;margin-top:4px">You can borrow £5,000 over 36 months</div></div>
+  <div class="card"><div class="sm mut">Monthly payment</div><div class="mo">£185.92<small> a month</small></div></div>
+  <div class="card" style="padding-top:6px;padding-bottom:6px">
+   <div class="kv"><span>Interest rate</span><b>17.7% p.a. fixed</b></div>
+   <div class="kv"><span>APR</span><b>21.8%</b></div>
+   <div class="kv"><span>Fee, included in total</span><b>£250.00</b></div>
+   <div class="kv"><span>Total to repay</span><b>£6,693.12</b></div>
+  </div>
+  <div style="margin:0 12px"><div class="btn" id="acc">Accept and get my money</div>
+   <div class="legal ctr" style="margin-top:10px">Personal Loans are provided by Abound.</div></div>
+ </div></section>
+
+ <section class="pg" id="sent"><div class="wrap ctr">
+  <div class="okc"><svg viewBox="0 0 256 256" fill="currentColor"><path d="M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z"/></svg></div>
+  <div style="font-size:22px;font-weight:700">Your money’s on its way</div>
+  <div class="sm" style="margin:8px 32px 20px">£5,000 is being sent to your bank account. Your first payment of £185.92 is due in a month.</div>
+  <div class="card" style="text-align:left"><div class="kv"><span>Amount</span><b>£5,000.00</b></div><div class="kv"><span>Monthly payment</span><b>£185.92</b></div><div class="kv"><span>Payments</span><b>36</b></div></div>
+ </div></section>
+
+ <div id="veil"></div>
+ <div id="tap"></div>
+</div>
+<script src="portal/engine.js"></script>
+<script src="portal/shop.js"></script>
+<script>
+(() => {
+  const { $, $$, tap, press, lift, page, type, done } = Shop;
+  const step = (n, label) => { $('#stp').textContent = label; $$('.fh .pb b').forEach((b, i) => b.classList.toggle('on', i <= n)); };
+  const term = on => $$('#terms i').forEach(t => t.classList.toggle('on', on && t.dataset.n === '36'));
+  const ring = (id, ok) => $('#' + id).classList.toggle('ok', ok);
+  const reset = () => {
+    Shop.stop(); lift(); page('amt'); step(0, 'Step 1: Your loan'); $('#veil').classList.remove('on');
+    $('#fAmt .grow').textContent = ''; $('#fAmt').classList.remove('foc'); term(false); $('#quote').style.opacity = 0;
+    $('#go').textContent = 'Check my eligibility'; $('#acc').textContent = 'Accept and get my money'; ['r1', 'r2', 'r3'].forEach(r => ring(r, false));
+  };
+  const STEPS = [
+    [reset, 1200],
+    [() => tap('#fAmt', .3), 550],
+    [() => { press(); type('#fAmt', '5,000', 110); }, 110 * 6 + 300],
+    [() => { done('#fAmt', '5,000'); tap('#terms i[data-n="36"]'); }, 550],
+    [() => { press(); term(true); }, 450],
+    [() => $('#quote').style.opacity = 1, 1600],
+    [() => tap('#go'), 600],
+    [() => { press(); }, 350],
+    [() => { lift(); $('#go').innerHTML = '<i class="spin"></i>'; }, 700],
+    [() => { page('chk'); step(1, 'Step 2: Check eligibility'); }, 1300],
+    [() => ring('r1', true), 900],
+    [() => ring('r2', true), 900],
+    [() => ring('r3', true), 900],
+    [() => { page('off'); step(2, 'Step 3: Your offer'); }, 2600],
+    [() => tap('#acc'), 600],
+    [() => press(), 350],
+    [() => { lift(); $('#acc').innerHTML = '<i class="spin"></i>'; }, 900],
+    [() => page('sent'), 3200],
+    [() => $('#veil').classList.add('on'), 260],
+  ];
+  // The steps: choose an amount and term, check eligibility with a soft search, get approved
+  const GROUPS = STEPS.map((s, n) => n < 9 ? 0 : n < 13 ? 1 : 2);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { reset(); page('off'); step(2, 'Step 3: Your offer'); $('#tap').style.display = 'none'; return; }
+  Player(STEPS, GROUPS, { still: () => [Shop.TAP, ...$$('.pg'), $('#quote')], settle: () => lift() });
+})();
+</script>
+</body>
+</html>

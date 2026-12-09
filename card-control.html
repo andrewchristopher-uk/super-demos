@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<script>if (window.parent !== window) (() => { const f = HTMLElement.prototype.focus; HTMLElement.prototype.focus = function (o) { return f.call(this, Object.assign({}, o, { preventScroll: true })); }; Element.prototype.scrollIntoView = function () {}; })();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=375,initial-scale=1">
+<title>Super Credit Card: stay in control demo</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="portal/shop.css">
+<style>
+/* Super Credit Card, stay in control. Balance card and "Pay early" follow Figma "Super Credit" › Super Credit Card (7366:28908).
+   No freeze screens exist in Figma, so card settings are built from the same parts. £1,200 limit */
+.set{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line);font-size:13.5px;font-weight:500}
+.set:first-child{border-top:0;padding-top:2px}
+.set span{flex:1}
+.set small{display:block;font-size:11.5px;color:var(--muted);font-weight:400}
+</style>
+</head>
+<body>
+<div id="scr">
+ <div id="hdr"></div>
+ <section class="pg on" id="home"><div class="body" id="hb">
+  <div class="title" style="font-size:22px;margin-top:18px">Super Credit Card</div>
+  <div class="card">
+   <div class="sm mut">Total you owe</div>
+   <div class="big" id="owe">£186.40</div>
+   <div class="bar"><b id="bar" style="width:15.5%"></b></div>
+   <div class="row sm"><span id="avail">£1,013.60 available</span><span class="mut">£1,200 limit</span></div>
+   <div class="row" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)"><div class="sm" id="dueTx"><b style="font-size:13px">£186.40</b> due on 28 Feb</div><span class="lnk" id="payEarly">Pay early</span></div>
+  </div>
+  <div class="card">
+   <div style="font-size:14px;font-weight:600;margin-bottom:8px">Transactions</div>
+   <div id="list">
+    <div class="li"><div class="ic">H</div><div class="tx">Harts of Stur<small>Yesterday</small></div><b>£24.60</b></div>
+    <div class="li"><div class="ic">B</div><div class="tx">Bloom &amp; Wild<small>12 Feb</small></div><b>£38.00</b></div>
+   </div>
+  </div>
+ </div></section>
+
+ <section class="pg" id="settings"><div class="body">
+  <div class="title" style="font-size:22px;margin-top:18px">Card settings</div>
+  <div style="margin:0 12px 12px" class="cc" id="card"><img class="lg" src="portal/wordmark-navy.svg" alt="super."><span class="nm">Sam Taylor</span><img class="vi" src="portal/brand/visa.svg" alt="VISA"><div class="fz"><span id="fzTag"></span></div></div>
+  <div class="card">
+   <div class="set"><span>Freeze card<small id="fzSub">Stop all new payments on your card</small></span><i class="tg" id="tg"></i></div>
+   <div class="set"><span>Payment alerts<small>Get a notification for every payment</small></span><i class="tg on"></i></div>
+   <div class="set"><span>Online payments<small>Allow payments on websites and in apps</small></span><i class="tg on"></i></div>
+  </div>
+ </div></section>
+
+ <div class="nf" id="nf"><i><img src="portal/wordmark-navy.svg" alt=""></i><div style="flex:1"><small><span>Super</span><span>now</span></small><b>£148.40 at Northgate Books</b>You have £865.20 left to spend.</div></div>
+ <div class="shade"></div>
+ <div class="sheet" id="shPay"><div class="grab"></div><h3>Pay early</h3><div class="sm mut">Pay any amount before your due date.</div>
+  <div class="opt" id="oFull"><span>Full amount, £334.80</span><i class="rd"></i></div>
+  <div class="opt" id="oDue"><span>Amount due, £186.40</span><i class="rd"></i></div>
+  <div class="btn" id="payBtn" style="margin-top:14px">Pay £334.80</div></div>
+ <div class="toast"><svg viewBox="0 0 256 256" fill="currentColor"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg><span></span></div>
+ <div id="veil"></div>
+ <div id="tap"></div>
+</div>
+<script src="portal/engine.js"></script>
+<script src="portal/shop.js"></script>
+<script>
+(() => {
+  const { $, $$, tap, press, lift, page, sheet, toast } = Shop;
+  $('#hdr').innerHTML = Shop.header('credit');
+  const ROW = '<div class="li new" id="row"><div class="ic">N</div><div class="tx">Northgate Books<small>Just now</small></div><b>£148.40</b></div>';
+  const PAID = '<div class="li new" id="paid"><div class="ic" style="background:var(--greenbg);color:var(--green)">£</div><div class="tx">Payment<small>Just now</small></div><b style="color:var(--green)">−£334.80</b></div>';
+  const opt = id => ['oFull', 'oDue'].forEach(o => $('#' + o).classList.toggle('on', o === id));
+  const freeze = on => { $('#card').classList.toggle('frozen', on); $('#tg').classList.toggle('on', on); $('#fzTag').innerHTML = on ? Shop.ICON.snow + 'Frozen' : ''; $('#fzSub').textContent = on ? 'New payments are stopped. Unfreeze any time.' : 'Stop all new payments on your card'; };
+  const bal = (owe, avail, w, due) => { $('#owe').textContent = owe; $('#avail').textContent = avail; $('#bar').style.width = w; $('#dueTx').innerHTML = due; $('#payEarly').style.visibility = owe === '£0.00' ? 'hidden' : ''; };
+  const reset = () => {
+    lift(); page('home'); sheet('shPay', false); toast(false); $('#nf').classList.remove('on'); $('#veil').classList.remove('on'); opt(null); $('#payBtn').textContent = 'Pay £334.80';
+    $('#row')?.remove(); $('#paid')?.remove(); freeze(false); Shop.tabs('credit');
+    bal('£186.40', '£1,013.60 available', '15.5%', '<b style="font-size:13px">£186.40</b> due on 28 Feb');
+  };
+  const STEPS = [
+    [reset, 1500],
+    // A payment shows straight away
+    [() => $('#nf').classList.add('on'), 1900],
+    [() => { $('#nf').classList.remove('on'); $('#list').insertAdjacentHTML('afterbegin', ROW); bal('£334.80', '£865.20 available', '27.9%', '<b style="font-size:13px">£186.40</b> due on 28 Feb'); }, 1900],
+    // Pay early
+    [() => tap('#payEarly'), 600],
+    [() => { press(); sheet('shPay', true); }, 800],
+    [() => tap('#oFull', .3), 550],
+    [() => { press(); opt('oFull'); }, 700],
+    [() => tap('#payBtn'), 550],
+    [() => press(), 300],
+    [() => { lift(); $('#payBtn').innerHTML = '<i class="spin"></i>'; }, 1000],
+    [() => { sheet('shPay', false); $('#list').insertAdjacentHTML('afterbegin', PAID); bal('£0.00', '£1,200.00 available', '0%', 'Nothing to pay'); toast(true, 'You paid £334.80'); }, 2300],
+    // Freeze the card
+    [() => { toast(false); tap('.hd .av'); }, 600],
+    [() => { press(); }, 300],
+    [() => { lift(); page('settings'); }, 1100],
+    [() => tap('#tg'), 550],
+    [() => { press(); freeze(true); }, 700],
+    [() => { lift(); toast(true, 'Card frozen'); }, 2600],
+    [() => $('#veil').classList.add('on'), 260],
+  ];
+  // The steps: see every payment straight away, pay early, freeze the card
+  const GROUPS = STEPS.map((s, n) => n < 3 ? 0 : n < 11 ? 1 : 2);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { reset(); page('settings'); freeze(true); $('#tap').style.display = 'none'; return; }
+  Player(STEPS, GROUPS, { still: () => [Shop.TAP, $('#nf'), ...$$('.pg'), $('.sheet'), $('.shade'), $('.toast')], settle: () => lift() });
+})();
+</script>
+</body>
+</html>

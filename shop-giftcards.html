@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<script>if (window.parent !== window) (() => { const f = HTMLElement.prototype.focus; HTMLElement.prototype.focus = function (o) { return f.call(this, Object.assign({}, o, { preventScroll: true })); }; Element.prototype.scrollIntoView = function () {}; })();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=375,initial-scale=1">
+<title>Gift cards demo</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="portal/shop.css">
+<style>
+/* Gift cards, from Figma "Shoppers Portal Nova" › Gift Cards: tiles with a save chip, pick a value, buy, see it in Purchased Gift Cards */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 12px}
+.gc{background:#fff;border-radius:16px;padding:8px 8px 12px;transition:transform .2s ease}
+.gc .art{height:96px;border-radius:12px;display:grid;place-items:center;font-weight:700;font-size:17px;color:#fff;position:relative}
+.gc .art .chip{position:absolute;left:6px;top:6px}
+.gc .nm{font-size:13px;font-weight:600;margin:8px 4px 0}
+.gc .sv{font-size:11.5px;color:var(--green);font-weight:600;margin:0 4px}
+.vals{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.vals i{font-style:normal;height:44px;border-radius:12px;border:1.5px solid var(--line);display:grid;place-items:center;font-size:14px;font-weight:600;transition:border-color .2s ease,background .2s ease}
+.vals i.on{border-color:var(--ink);background:#faf9fc}
+.hero{height:150px;border-radius:16px;display:grid;place-items:center;font-size:24px;font-weight:700;color:#fff;margin:0 12px 12px;position:relative}
+.code{font-family:ui-monospace,Menlo,monospace;font-size:15px;letter-spacing:.08em;background:var(--grey);border-radius:10px;padding:10px 12px;margin-top:8px}
+</style>
+</head>
+<body>
+<div id="scr">
+ <div id="hdr"></div>
+ <section class="pg on" id="browse"><div class="body">
+  <div class="title" style="font-size:22px;margin-top:18px">Gift cards</div>
+  <div class="sm mut" style="margin:-8px 16px 12px">Buy for less than they’re worth, then spend the full value.</div>
+  <div class="grid">
+   <div class="gc"><div class="art" style="background:#111">adidas<span class="chip g">Save 5%</span></div><div class="nm">adidas</div><div class="sv">Save 5%</div></div>
+   <div class="gc" id="gBuy"><div class="art" style="background:#5c4bbc">Buyagift<span class="chip g">Save 20%</span></div><div class="nm">Buyagift</div><div class="sv">Save 20%</div></div>
+   <div class="gc"><div class="art" style="background:#2c6b4f">Bloom &amp; Wild<span class="chip g">Save 12%</span></div><div class="nm">Bloom &amp; Wild</div><div class="sv">Save 12%</div></div>
+   <div class="gc"><div class="art" style="background:#b4532a">Harts of Stur<span class="chip g">Save 8%</span></div><div class="nm">Harts of Stur</div><div class="sv">Save 8%</div></div>
+  </div>
+ </div></section>
+
+ <section class="pg" id="detail"><div class="body">
+  <div class="title" style="font-size:22px;margin-top:18px">Buyagift gift card</div>
+  <div class="hero" style="background:#5c4bbc">Buyagift<span class="chip g" style="position:absolute;left:12px;top:12px">Save 20%</span></div>
+  <div class="card">
+   <div style="font-size:14px;font-weight:600">Choose a value</div>
+   <div class="vals" id="vals"><i data-v="25">£25</i><i data-v="50">£50</i><i data-v="75">£75</i><i data-v="100">£100</i></div>
+   <div id="sum" style="opacity:0;transition:opacity .3s ease">
+    <div class="kv" style="margin-top:12px;border-top:1px solid var(--line)"><span>Gift card value</span><b>£50.00</b></div>
+    <div class="kv"><span>You pay</span><b>£40.00</b></div>
+    <div class="kv" style="color:var(--green)"><span>You save</span><b>£10.00</b></div>
+   </div>
+  </div>
+  <div style="margin:0 12px"><div class="btn" id="buy">Buy for £40.00</div></div>
+ </div></section>
+
+ <section class="pg" id="mine"><div class="body">
+  <div class="title" style="font-size:22px;margin-top:18px">Purchased Gift Cards</div>
+  <div class="card">
+   <div class="li new" id="newCard"><div class="ic" style="background:#5c4bbc;color:#fff">B</div><div class="tx">Buyagift<small>Bought today. You saved £10.00</small></div><b>£50.00</b></div>
+   <div class="code" id="code">BAG-7Q4K-2M9X-81LP</div>
+   <div class="sm mut" style="margin-top:8px">Use this code at checkout on Buyagift. We’ve emailed it to you too.</div>
+  </div>
+  <div class="card">
+   <div class="li"><div class="ic" style="background:#2c6b4f;color:#fff">B</div><div class="tx">Bloom &amp; Wild<small>£12.40 left to spend</small></div><b>£25.00</b></div>
+  </div>
+ </div></section>
+
+ <div class="toast"><svg viewBox="0 0 256 256" fill="currentColor"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg><span></span></div>
+ <div id="veil"></div>
+ <div id="tap"></div>
+</div>
+<script src="portal/engine.js"></script>
+<script src="portal/shop.js"></script>
+<script>
+(() => {
+  const { $, $$, tap, press, lift, page, toast } = Shop;
+  $('#hdr').innerHTML = Shop.header('gift');
+  const val = v => $$('#vals i').forEach(i => i.classList.toggle('on', i.dataset.v === v));
+  const reset = () => { lift(); page('browse'); toast(false); val(null); $('#sum').style.opacity = 0; $('#buy').textContent = 'Buy for £40.00'; $('#veil').classList.remove('on'); };
+  const STEPS = [
+    [reset, 2000],
+    [() => tap('#gBuy'), 600],
+    [() => { press(); }, 350],
+    [() => { lift(); page('detail'); }, 1100],
+    [() => tap('#vals i[data-v="50"]'), 600],
+    [() => { press(); val('50'); $('#sum').style.opacity = 1; }, 1800],
+    [() => tap('#buy'), 600],
+    [() => press(), 300],
+    [() => { lift(); $('#buy').innerHTML = '<i class="spin"></i>'; }, 1100],
+    [() => { page('mine'); toast(true, 'Gift card bought. You saved £10.00'); }, 2000],
+    [() => toast(false), 2400],
+    [() => $('#veil').classList.add('on'), 260],
+  ];
+  // The steps: browse gift cards, choose a value and see the saving, find it in Purchased Gift Cards
+  const GROUPS = STEPS.map((s, n) => n < 4 ? 0 : n < 9 ? 1 : 2);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { reset(); page('mine'); $('#tap').style.display = 'none'; return; }
+  Player(STEPS, GROUPS, { still: () => [Shop.TAP, ...$$('.pg'), $('.toast')], settle: () => lift() });
+})();
+</script>
+</body>
+</html>

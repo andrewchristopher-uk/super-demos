@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<script>if (window.parent !== window) (() => { const f = HTMLElement.prototype.focus; HTMLElement.prototype.focus = function (o) { return f.call(this, Object.assign({}, o, { preventScroll: true })); }; Element.prototype.scrollIntoView = function () {}; })();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=375,initial-scale=1">
+<title>Personal Loans: manage demo</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="portal/shop.css">
+<style>
+/* Personal Loans, manage. Built from the Super Credit dashboard in Figma "Super Credit" (balance card, Replan card, payments list).
+   £5,000 over 36 months at £185.92 a month, 12 payments made: £4,462.08 left to repay */
+.dates{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:12px}
+.dates i{font-style:normal;height:38px;border-radius:10px;display:grid;place-items:center;font-size:13px;font-weight:500;background:var(--grey);transition:background .2s ease,color .2s ease}
+.dates i.on{background:var(--ink);color:#fff;font-weight:600}
+</style>
+</head>
+<body>
+<div id="scr">
+ <div id="hdr"></div>
+ <section class="pg on" id="home"><div class="body" id="hb">
+  <div class="title" style="font-size:22px;margin-top:18px">Personal Loan</div>
+  <div class="card">
+   <div class="sm mut">Left to repay</div>
+   <div class="big" id="left">£4,462.08</div>
+   <div class="bar"><b id="bar" style="width:33.3%"></b></div>
+   <div class="row sm"><span id="paid">12 of 36 payments made</span><span class="mut">£5,000 loan</span></div>
+   <div class="row" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)"><div class="sm"><b style="font-size:13px">£185.92</b> due on <span id="due">1 Feb</span></div><span class="lnk" id="payEarly">Pay early</span></div>
+  </div>
+  <div class="card row" style="padding:14px 16px">
+   <div><div style="font-size:14px;font-weight:600">Need to change your plan?</div><div class="sm mut">Talk to us about lower payments</div></div><span class="lnk" id="replan">Replan</span>
+  </div>
+  <div class="card">
+   <div class="row" style="margin-bottom:8px"><span style="font-size:14px;font-weight:600">Payments</span><span class="lnk" id="chDate">Change payment date</span></div>
+   <div id="list">
+    <div class="li"><div class="ic">12</div><div class="tx">Monthly payment<small>1 Jan</small></div><b>£185.92</b></div>
+    <div class="li"><div class="ic">11</div><div class="tx">Monthly payment<small>1 Dec</small></div><b>£185.92</b></div>
+    <div class="li"><div class="ic">10</div><div class="tx">Monthly payment<small>1 Nov</small></div><b>£185.92</b></div>
+   </div>
+  </div>
+ </div></section>
+
+ <div class="shade"></div>
+ <div class="sheet" id="shDate"><div class="grab"></div><h3>Change your payment date</h3><div class="sm mut">Choose the day each payment is taken.</div>
+  <div class="dates" id="days"></div>
+  <div class="btn" id="saveDate" style="margin-top:16px">Save payment date</div></div>
+ <div class="sheet" id="shPay"><div class="grab"></div><h3>Pay early</h3><div class="sm mut">Paying early can lower the interest you pay.</div>
+  <div class="opt" id="oNext"><span>Next payment, £185.92</span><i class="rd"></i></div>
+  <div class="opt" id="oAmt"><span>Another amount</span><i class="rd"></i></div>
+  <div class="fd" id="fPay" style="margin-top:10px"><span style="margin-right:4px">£</span><span class="grow"></span></div>
+  <div class="btn" id="payBtn" style="margin-top:14px">Pay £500.00</div></div>
+ <div class="sheet" id="shRe"><div class="grab"></div><h3>Change your plan</h3><div class="sm mut">If your circumstances change, we can spread your payments over a longer time.</div>
+  <div class="opt on" style="margin-top:14px"><span>Lower my monthly payments</span><i class="rd"></i></div>
+  <div class="opt"><span>Take a payment break</span><i class="rd"></i></div>
+  <div class="btn" style="margin-top:16px">See my options</div></div>
+ <div class="toast"><svg viewBox="0 0 256 256" fill="currentColor"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg><span></span></div>
+ <div id="veil"></div>
+ <div id="tap"></div>
+</div>
+<script src="portal/engine.js"></script>
+<script src="portal/shop.js"></script>
+<script>
+(() => {
+  const { $, $$, tap, press, lift, sheet, type, done, toast } = Shop;
+  $('#hdr').innerHTML = Shop.header('credit');
+  $('#days').innerHTML = [1, 5, 8, 12, 15, 20, 25].map(d => `<i data-d="${d}">${d}</i>`).join('');
+  const day = d => $$('#days i').forEach(i => i.classList.toggle('on', i.dataset.d == d));
+  const opt = id => ['oNext', 'oAmt'].forEach(o => $('#' + o).classList.toggle('on', o === id));
+  const scroll = y => $('#hb').style.transform = `translateY(${-y}px)`;
+  const ROW = '<div class="li new"><div class="ic">+</div><div class="tx">Early payment<small>Today</small></div><b>£500.00</b></div>';
+  const reset = () => {
+    Shop.stop(); lift(); ['shDate', 'shPay', 'shRe'].forEach(s => sheet(s, false)); toast(false); $('#veil').classList.remove('on');
+    scroll(0); day(1); opt(null); $('#fPay .grow').textContent = ''; $('#fPay').classList.remove('foc'); $('#fPay').style.display = 'none';
+    $('#left').textContent = '£4,462.08'; $('#bar').style.width = '33.3%'; $('#due').textContent = '1 Feb'; $('#payBtn').textContent = 'Pay £500.00';
+    $('#list .li.new')?.remove();
+  };
+  const STEPS = [
+    [reset, 1600],
+    // Change the payment date
+    [() => tap('#chDate'), 600],
+    [() => { press(); sheet('shDate', true); }, 800],
+    [() => tap('#days i[data-d="15"]'), 550],
+    [() => { press(); day(15); }, 600],
+    [() => tap('#saveDate'), 550],
+    [() => { press(); }, 300],
+    [() => { lift(); sheet('shDate', false); $('#due').textContent = '15 Feb'; toast(true, 'Payments now taken on the 15th'); }, 1900],
+    // Pay early
+    [() => { toast(false); tap('#payEarly'); }, 650],
+    [() => { press(); sheet('shPay', true); }, 800],
+    [() => tap('#oAmt', .3), 550],
+    [() => { press(); opt('oAmt'); $('#fPay').style.display = 'flex'; }, 450],
+    [() => { type('#fPay', '500', 120); }, 120 * 4 + 300],
+    [() => { done('#fPay', '500'); tap('#payBtn'); }, 550],
+    [() => press(), 300],
+    [() => { lift(); $('#payBtn').innerHTML = '<i class="spin"></i>'; }, 1000],
+    [() => { sheet('shPay', false); $('#left').textContent = '£3,962.08'; $('#bar').style.width = '40.8%'; $('#list').insertAdjacentHTML('afterbegin', ROW); toast(true, 'You paid £500.00 early'); }, 2400],
+    // Replan
+    [() => { toast(false); tap('#replan'); }, 650],
+    [() => { press(); sheet('shRe', true); }, 2800],
+    [() => { lift(); $('#veil').classList.add('on'); }, 260],
+  ];
+  // The steps: change the payment date, pay early, change the plan
+  const GROUPS = STEPS.map((s, n) => n < 8 ? 0 : n < 17 ? 1 : 2);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { reset(); $('#tap').style.display = 'none'; return; }
+  Player(STEPS, GROUPS, { still: () => [Shop.TAP, ...$$('.sheet'), $('.shade'), $('.toast')], settle: () => lift() });
+})();
+</script>
+</body>
+</html>
