@@ -31,7 +31,7 @@
   <div class="sm mut" style="margin:-8px 16px 12px">Buy for less than they’re worth, then spend the full value.</div>
   <div class="grid">
    <div class="gc"><div class="art" style="background:#111">adidas<span class="chip g">Save 5%</span></div><div class="nm">adidas</div><div class="sv">Save 5%</div></div>
-   <div class="gc" id="gBuy"><div class="art" style="background:#5c4bbc">Buyagift<span class="chip g">Save 20%</span></div><div class="nm">Buyagift</div><div class="sv">Save 20%</div></div>
+   <div class="gc" id="gBuy"><div class="art" style="background:#5c4bbc">Buyagift<span class="chip g">Save 19.5%</span></div><div class="nm">Buyagift</div><div class="sv">Save 19.5%</div></div>
    <div class="gc"><div class="art" style="background:#2c6b4f">Bloom &amp; Wild<span class="chip g">Save 12%</span></div><div class="nm">Bloom &amp; Wild</div><div class="sv">Save 12%</div></div>
    <div class="gc"><div class="art" style="background:#b4532a">Harts of Stur<span class="chip g">Save 8%</span></div><div class="nm">Harts of Stur</div><div class="sv">Save 8%</div></div>
   </div>
@@ -39,23 +39,23 @@
 
  <section class="pg" id="detail"><div class="body">
   <div class="title" style="font-size:22px;margin-top:18px">Buyagift gift card</div>
-  <div class="hero" style="background:#5c4bbc">Buyagift<span class="chip g" style="position:absolute;left:12px;top:12px">Save 20%</span></div>
+  <div class="hero" style="background:#5c4bbc">Buyagift<span class="chip g" style="position:absolute;left:12px;top:12px">Save 19.5%</span></div>
   <div class="card">
    <div style="font-size:14px;font-weight:600">Choose a value</div>
    <div class="vals" id="vals"><i data-v="25">£25</i><i data-v="50">£50</i><i data-v="75">£75</i><i data-v="100">£100</i></div>
    <div id="sum" style="opacity:0;transition:opacity .3s ease">
     <div class="kv" style="margin-top:12px;border-top:1px solid var(--line)"><span>Gift card value</span><b>£50.00</b></div>
-    <div class="kv"><span>You pay</span><b>£40.00</b></div>
-    <div class="kv" style="color:var(--green)"><span>You save</span><b>£10.00</b></div>
+    <div class="kv"><span>You pay</span><b>£40.25</b></div>
+    <div class="kv" style="color:var(--green)"><span>You save</span><b>£9.75</b></div>
    </div>
   </div>
-  <div style="margin:0 12px"><div class="btn" id="buy">Buy for £40.00</div></div>
+  <div style="margin:0 12px"><div class="btn" id="buy">Buy for £40.25</div></div>
  </div></section>
 
  <section class="pg" id="mine"><div class="body">
   <div class="title" style="font-size:22px;margin-top:18px">Purchased Gift Cards</div>
   <div class="card">
-   <div class="li new" id="newCard"><div class="ic" style="background:#5c4bbc;color:#fff">B</div><div class="tx">Buyagift<small>Bought today. You saved £10.00</small></div><b>£50.00</b></div>
+   <div class="li new" id="newCard"><div class="ic" style="background:#5c4bbc;color:#fff">B</div><div class="tx">Buyagift<small>Bought today. You saved £9.75</small></div><b>£50.00</b></div>
    <div class="code" id="code">BAG-7Q4K-2M9X-81LP</div>
    <div class="sm mut" style="margin-top:8px">Use this code at checkout on Buyagift.</div>
   </div>
@@ -75,7 +75,7 @@
   const { $, $$, tap, press, lift, page, toast } = Shop;
   $('#hdr').innerHTML = Shop.header('gift');
   const val = v => $$('#vals i').forEach(i => i.classList.toggle('on', i.dataset.v === v));
-  const reset = () => { lift(); page('browse'); toast(false); val(null); $('#sum').style.opacity = 0; $('#buy').textContent = 'Buy for £40.00'; $('#veil').classList.remove('on'); };
+  const reset = () => { lift(); page('browse'); toast(false); val(null); $('#sum').style.opacity = 0; $('#buy').textContent = 'Buy for £40.25'; $('#veil').classList.remove('on'); };
   const STEPS = [
     [reset, 2000],
     [() => tap('#gBuy'), 600],
@@ -86,7 +86,7 @@
     [() => tap('#buy'), 600],
     [() => press(), 300],
     [() => { lift(); $('#buy').innerHTML = '<i class="spin"></i>'; }, 1100],
-    [() => { page('mine'); toast(true, 'Gift card bought. You saved £10.00'); }, 2000],
+    [() => { page('mine'); toast(true, 'Gift card bought. You saved £9.75'); }, 2000],
     [() => toast(false), 2400],
     [() => $('#veil').classList.add('on'), 260],
   ];
