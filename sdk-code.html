@@ -68,6 +68,16 @@ sheet.<span class="t">present</span>(activity) { result <span class="k">-></span
   const btns = [...document.querySelectorAll('.tb button')];
   const show = l => { btns.forEach(b => b.classList.toggle('on', b.dataset.l === l)); document.querySelectorAll('pre').forEach(p => p.classList.toggle('on', p.id === l)); };
   let auto = !matchMedia('(prefers-reduced-motion: reduce)').matches, cur = 'sw';
+  // Size the code so every line fits the embed's height and width: 14px at most, 9px at least
+  const cd = document.querySelector('.cd'), pres = [...document.querySelectorAll('pre')];
+  const fit = () => {
+    let fs = 14;
+    pres.forEach(p => p.style.fontSize = fs + 'px');
+    while (fs > 9 && pres.some(p => p.scrollHeight > cd.clientHeight + 1 || p.scrollWidth > cd.clientWidth + 1)) {
+      fs -= 0.5; pres.forEach(p => p.style.fontSize = fs + 'px');
+    }
+  };
+  addEventListener('resize', fit); document.fonts && document.fonts.ready.then(fit); fit();
   btns.forEach(b => b.addEventListener('click', () => { auto = false; cur = b.dataset.l; show(cur); }));
   setInterval(() => { if (auto) { cur = cur === 'sw' ? 'kt' : 'sw'; show(cur); } }, 4500);
 })();
