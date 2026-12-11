@@ -1,0 +1,114 @@
+/* Super's embedded checkout on mobile, from Figma "Web Payments Nova" › Mobile payments / Sep 2026
+   (1.1 Checkout - Credit 5197:13609, 13583, 13557; 1.4 Checkout - Open Banking 5197:13717, 13742, link-to-bank 13793).
+   Drawn at 375px wide, under the phone's 44px status bar. Values are the Figma tokens */
+/* Base for the SDK demos: the 375 x 766 screen, the tap pointer and the fade between loops */
+html,body{margin:0;height:100%;overflow:hidden;background:#fff}
+*{box-sizing:border-box}
+#scr{position:absolute;left:0;top:0;width:375px;height:766px;overflow:hidden;transform-origin:0 0;background:#fff;font-family:Poppins,system-ui,sans-serif;color:#1e0032;-webkit-font-smoothing:antialiased}
+#veil{position:absolute;inset:0;background:#fff;opacity:0;transition:opacity .22s ease;z-index:20;pointer-events:none}
+#veil.on{opacity:1}
+#tap{position:absolute;z-index:19;left:187px;top:400px;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:rgba(48,215,209,.32);box-shadow:inset 0 0 0 2px rgba(28,180,175,.5);opacity:0;transform:scale(.6);transition:opacity .2s,transform .25s,left .55s cubic-bezier(.45,0,.2,1),top .55s cubic-bezier(.45,0,.2,1);pointer-events:none}
+#tap.on{opacity:1;transform:scale(1)}
+#tap.press{animation:press .45s ease}
+.ff *{transition:none !important;animation-duration:0s !important}
+@keyframes press{40%{transform:scale(.8)}100%{transform:scale(1)}}
+#pg{position:absolute;left:0;top:0;width:375px;transition:transform .7s cubic-bezier(.45,0,.2,1)}
+/* The merchant checkout's Super row and the panel under it */
+.co-bar{position:absolute;left:19px;top:24px;width:337px;height:64px;background:#f5f4f7;border:1px solid #ddd;border-radius:4px 4px 0 0}
+.co-bar .rd{position:absolute;left:14px;top:21px;width:16px;height:16px}
+.co-bar b{position:absolute;left:42px;top:21px;font:700 13px/21px Roboto,system-ui,sans-serif;color:#000}
+.co-bar .bd{position:absolute;left:224px;top:12px;width:100px;height:40px}
+.co-panel{position:absolute;left:19px;top:87px;width:337px;background:#fff;border:1px solid #ddd;border-top:0}
+.co{position:relative;margin:20px auto 0;width:314px;display:flex;flex-direction:column;gap:24px;padding-bottom:24px}
+/* Log in */
+.li{background:#f5f4f7;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.li .t{font:700 16px/24px Poppins,sans-serif}
+.li .s{font:400 14px/21px Poppins,sans-serif}
+.li .f{background:#fff;border:1px solid #66627f;border-radius:8px;padding:16px;font:400 14px/21px Poppins,sans-serif;color:#66627f}
+.li .k{text-align:right;font:400 12px/16px Poppins,sans-serif}
+.li .k u{text-decoration:underline}
+.grp{display:flex;flex-direction:column;gap:4px}
+.gh{display:flex;align-items:center;gap:6px;font:700 16px/24px Poppins,sans-serif}
+.gh img{width:16px;height:16px}
+/* Payment method rows */
+.pm{position:relative;background:#fff;border:1px solid #c8c6d4;border-radius:16px;height:48px;overflow:hidden}
+.pm.tall{height:74px}
+.pm .ic{position:absolute;left:11px;top:12px;width:24px;height:24px}
+.pm .tt{position:absolute;left:39px;top:14px;font:600 14px/21px Poppins,sans-serif;white-space:nowrap}
+.pm .sb{position:absolute;left:39px;top:39px;font:400 12px/16px Poppins,sans-serif}
+.pm .rdo{position:absolute;right:15px;top:15px;width:16px;height:16px}
+.pm .chip{position:absolute;right:39px;top:12px;background:#5c4bbc;border-radius:4px;padding:2px 4px;font:600 12px/16px Poppins,sans-serif;color:#fff}
+.pm.card .ic{left:12px}.pm.card .tt{left:40px;top:15px}.pm.card .rdo{right:16px;top:16px}
+.pm .row{position:absolute;left:11px;top:11px;display:flex;align-items:flex-end;gap:4px;font:600 14px/21px Poppins,sans-serif}
+.pm .row img{width:24px;height:24px}
+.pm.ap .row{left:15px;top:12.5px;align-items:center;gap:6px}
+.pm.ap .row img{width:11px;height:18px}
+/* The dark tick that marks the chosen method */
+.on-tick{position:absolute;right:14px;top:14px;width:16px;height:16px;border-radius:50%;background:#1e0032;display:none;place-items:center}
+.on-tick img{width:12px;height:12px}
+/* A chosen method opens: 2px dark border */
+.pm.open{border:2px solid #1e0032}
+.pm.open .rdo{display:none}.pm.open .on-tick{display:grid}
+.pm.open .ic{left:10px;top:11px}.pm.open .tt{left:38px;top:13px}.pm.open .sb{left:38px;top:38px}.pm.open .chip{right:38px;top:11px}
+.pm .more{position:absolute;left:-2px;right:-2px;padding:0 16px;display:flex;flex-direction:column;gap:8px;font:400 12px/16px Poppins,sans-serif;opacity:0;transition:opacity .3s ease}
+.pm.open .more{opacity:1}
+.more .it{display:flex;gap:8px;align-items:flex-start}
+.more .it img{width:16px;height:16px;flex:none}
+.more .it b{font-weight:800;display:block}
+.more .tc{display:flex;flex-direction:column;gap:2px}
+.more .tc span{display:flex;align-items:center;gap:4px}
+.more .tc img{width:12.75px;height:12.75px}
+#later{transition:height .45s cubic-bezier(.2,.8,.2,1)}
+#later.open{height:232px}
+#later .more{top:70px}
+#in3{transition:height .45s cubic-bezier(.2,.8,.2,1)}
+#in3.open{height:339px}
+#in3 .more{top:149px}
+/* Pay in 3: the 3 payment circles, Today, June and July */
+.p3{position:absolute;left:50%;top:71px;width:209px;height:64px;margin-left:-105px;opacity:0;transition:opacity .3s ease}
+#in3.open .p3{opacity:1}
+.p3 .cs{position:absolute;left:0;top:-1px;width:209px;height:64px;display:flex;gap:16px;align-items:center;justify-content:center;padding:0 10px;text-align:center}
+.p3 .c{width:58px;flex:none;height:58px;border-radius:58px;border:4px solid #e6e4ec;background:#fff;padding:8px 0;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.p3 .c.n{border-color:transparent}
+.p3 .c b{font:700 12px/16px Poppins,sans-serif;width:50px}
+.p3 .c span{font:400 12px/16px Poppins,sans-serif;width:50px}
+.p3 .arc{position:absolute;left:28px;top:0;width:181.312px;height:62px}
+/* Bank app, open: choose your bank, then pay with the chosen bank */
+.pm.bk{transition:height .45s cubic-bezier(.2,.8,.2,1)}
+.pm.bk.open{height:auto;padding:12px;overflow:visible}
+.pm.bk.open .row{position:static}
+.bk .body{display:none;flex-direction:column;gap:8px;margin-top:16px}
+.pm.bk.open .body{display:flex}
+.bk .lb{font:400 12px/16px Poppins,sans-serif}
+.bk .srch{height:52px;border:1px solid #c8c6d4;border-radius:36px;padding:14px 16px;display:flex;gap:12px;align-items:center;font:400 16px/24px Poppins,sans-serif;color:#66627f}
+.bk .srch img{width:24px;height:24px}
+.bk .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:8px;height:235px}
+.bk .bc{align-self:start;border:1px solid #c8c6d4;border-radius:16px;padding:8px 4px;display:flex;flex-direction:column;gap:4px;align-items:center;overflow:hidden;background:#fff;transition:border-color .2s,box-shadow .2s}
+.bk .bc.hit{border-color:#1e0032;box-shadow:inset 0 0 0 1px #1e0032}
+.bk .bc span{font:400 14px/21px Poppins,sans-serif;height:21px}
+.lo{position:relative;width:32px;height:32px;flex:none}
+.lo .cr{position:absolute;overflow:hidden}
+.lo .cr img{position:absolute;max-width:none}
+.bk .sel{height:64px;border:1px solid #c8c6d4;border-radius:100px;padding:8px 16px 8px 24px;display:flex;gap:8px;align-items:center}
+.bk .sel .tx{flex:1;display:flex;flex-direction:column;gap:4px}
+.bk .sel .tx b{font:800 16px/24px Poppins,sans-serif}
+.bk .sel .tx span{font:400 12px/16px Poppins,sans-serif}
+.bk .sel>img{width:24px;height:24px}
+.bk .pick,.bk .chosen{display:none;flex-direction:column;gap:8px}
+.bk.pickst .pick{display:flex}.bk.chosenst .chosen{display:flex}
+/* Approve in your bank app */
+.shd{position:absolute;inset:0;background:rgba(0,0,0,.8);opacity:0;transition:opacity .3s ease;z-index:10;pointer-events:none}
+.shd.on{opacity:1}
+.ap-sh{position:absolute;left:8px;top:50%;width:359px;height:391px;margin-top:-187.5px;background:#fff;border-radius:40px;z-index:11;opacity:0;transform:translateY(24px) scale(.98);transition:opacity .3s ease,transform .4s cubic-bezier(.2,.8,.2,1)}
+.ap-sh.on{opacity:1;transform:none}
+.ap-sh .lg{position:absolute;left:147px;top:32px;width:64px;height:64px}
+.ap-sh .lg img{position:absolute;left:15.63%;right:15.63%;top:31.25%;bottom:31.25%;width:68.74%;height:37.5%;object-fit:cover}
+.ap-sh .x{position:absolute;right:16px;top:16px;padding:10px}
+.ap-sh .x img{display:block;width:10px;height:10px}
+.ap-sh h3{position:absolute;left:16px;top:104px;width:327px;margin:0;text-align:center;font:700 20px/24px Poppins,sans-serif}
+.ap-sh p{position:absolute;left:38px;top:168px;width:283px;margin:0;text-align:center;font:400 16px/24px Poppins,sans-serif;color:#38335c}
+.ap-sh .go{position:absolute;left:16px;top:247px;width:327px;height:64px;border-radius:16px;background:#1e0032;color:#fff;display:grid;place-items:center;font:600 16px/24px Poppins,sans-serif;transition:transform .15s}
+.ap-sh .go.p{transform:scale(.98)}
+.ap-sh small{position:absolute;left:29px;top:335px;width:301px;text-align:center;font:400 12px/16px Poppins,sans-serif;color:#66627f}
+.ap-sh small u{text-decoration:underline}
+@media (prefers-reduced-motion:reduce){#pg,.pm,.more,.p3,.shd,.ap-sh{transition:none}}
