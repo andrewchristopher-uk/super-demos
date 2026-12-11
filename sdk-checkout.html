@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<script>if (window.parent !== window) (() => { const f = HTMLElement.prototype.focus; HTMLElement.prototype.focus = function (o) { return f.call(this, Object.assign({}, o, { preventScroll: true })); }; Element.prototype.scrollIntoView = function () {}; })();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=375,initial-scale=1">
+<title>Super Mobile SDK: in-app checkout demo</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="portal/shop.css">
+<style>
+/* Super Mobile SDK: a shop's own app, fieldco, with Super's native payment sheet on top.
+   The shop's screens use the shop's colours. The payment sheet uses the same parts as the other demos: .sheet, .opt, .btn */
+:root{--fc:#2e5e4e;--fcbg:#f4efe7}
+#scr{background:#fff}
+#scr::before{display:none}
+.fch{position:absolute;left:0;top:0;width:375px;height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:#fff;z-index:3}
+.fch svg{width:22px;height:22px}
+.fch .brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:17px;letter-spacing:-.02em}
+.fch .brand i{width:24px;height:24px;border-radius:7px;background:var(--fc);display:grid;place-items:center}
+.fch .brand i::after{content:"";width:10px;height:10px;border-radius:999px 999px 999px 0;background:#e9f2ec}
+.fch .bagn{position:relative}
+.fch .bagn b{position:absolute;right:-6px;top:-4px;min-width:16px;height:16px;border-radius:8px;background:var(--fc);color:#fff;font-size:10px;display:grid;place-items:center;opacity:0;transform:scale(.6);transition:opacity .25s,transform .3s var(--ease)}
+.fch .bagn b.on{opacity:1;transform:none}
+.prod{position:absolute;left:16px;top:64px;width:343px;height:330px;border-radius:22px;background:radial-gradient(ellipse at 50% 92%,rgba(46,94,78,.2),transparent 60%),linear-gradient(180deg,#f3ede4,#e8dfd2);display:grid;place-items:center}
+.prod .new{position:absolute;left:14px;top:14px;font-size:11px;font-weight:700;background:#fff;color:var(--fc);padding:3px 10px;border-radius:999px}
+.prod .dots{position:absolute;bottom:14px;left:0;right:0;display:flex;justify-content:center;gap:6px}
+.prod .dots i{width:6px;height:6px;border-radius:50%;background:rgba(46,94,78,.25)}.prod .dots i:first-child{background:var(--fc)}
+.pinfo{position:absolute;left:16px;top:410px;width:343px}
+.pinfo .nm{display:flex;justify-content:space-between;font-size:18px;font-weight:700;letter-spacing:-.01em}
+.pinfo .ds{font-size:13px;line-height:19px;color:var(--muted);margin-top:4px}
+.sw{display:flex;gap:8px;margin-top:14px}
+.sw span{height:34px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:500}
+.sw span.on{border-color:var(--fc)}
+.sw span i{width:14px;height:14px;border-radius:50%}
+.buy{position:absolute;left:16px;right:16px;bottom:26px;height:52px;border-radius:14px;background:var(--fc);color:#fff;font-weight:600;font-size:15px;display:grid;place-items:center}
+/* Super's payment sheet */
+.sheet .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.sheet .top h3{margin:0}
+.sheet .top b{font-size:18px;font-weight:700}
+.opt{height:58px;gap:12px;justify-content:flex-start}
+.opt .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none}
+.opt .ic svg{width:18px;height:18px}
+.opt .tx{flex:1;font-weight:600;font-size:13.5px;line-height:18px}
+.opt .tx small{display:block;font-weight:400;font-size:11.5px;color:var(--muted)}
+.opt .logos{display:flex;gap:4px;margin-right:6px}.opt .logos img{height:16px}
+.sheet .btn{margin-top:14px;height:52px;font-size:15px}
+.sheet .btn svg{width:20px;height:20px}
+.sheet .by{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:12px;font-size:11.5px;color:var(--muted)}
+.sheet .by img{height:13px}
+.sheet .by .fee{font-weight:600;color:var(--green)}
+/* Face ID, in the style of iOS */
+.fid{position:absolute;left:50%;top:300px;width:150px;height:150px;margin-left:-75px;border-radius:30px;background:rgba(30,30,34,.82);display:grid;place-items:center;z-index:12;opacity:0;transform:scale(.9);transition:opacity .25s,transform .3s var(--ease);color:#fff}
+.fid.on{opacity:1;transform:none}
+.fid svg{width:64px;height:64px}
+.fid .g{animation:pulse 1s ease-in-out infinite}
+.fid .ok{display:none;color:#30d158}
+.fid.done .g{display:none}.fid.done .ok{display:block}
+.fid small{position:absolute;bottom:16px;font-size:12px;opacity:.85}
+@keyframes pulse{50%{transform:scale(.9);opacity:.6}}
+/* The shop's order confirmation */
+.conf{position:absolute;left:0;top:56px;width:375px;bottom:0;background:#fff;padding:24px 16px;text-align:center}
+.conf .tk{width:72px;height:72px;border-radius:50%;background:var(--fc);display:grid;place-items:center;margin:18px auto 14px}
+.conf .tk svg{width:38px;height:38px;color:#fff}
+.conf h2{margin:0;font-size:22px;letter-spacing:-.01em}
+.conf p{margin:6px 0 0;font-size:13.5px;color:var(--muted)}
+.conf .card{margin:22px 0 0;text-align:left;background:var(--fcbg)}
+.conf .paid{display:inline-flex;align-items:center;gap:6px}
+.conf .paid img{height:13px}
+.conf .back{position:absolute;left:16px;right:16px;bottom:26px;height:52px;border-radius:14px;background:var(--fc);color:#fff;font-weight:600;font-size:15px;display:grid;place-items:center}
+</style>
+</head>
+<body>
+<div id="scr">
+ <section class="pg on" id="shop">
+  <div class="fch">
+   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg>
+   <span class="brand"><i></i>fieldco</span>
+   <span class="bagn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l-1 13H7z"/><path d="M9 7a3 3 0 016 0"/></svg><b id="bagn">1</b></span>
+  </div>
+  <div class="prod"><span class="new">New</span>
+   <svg width="110" height="230" viewBox="0 0 96 200" aria-hidden="true"><rect x="34" y="0" width="28" height="22" rx="5" fill="#1F2A26"/><rect x="30" y="18" width="36" height="10" rx="3" fill="#2B3833"/><path d="M30 28h36c10 6 18 14 18 28v124c0 10-8 18-18 18H30c-10 0-18-8-18-18V56c0-14 8-22 18-28z" fill="#2E5E4E"/><rect x="12" y="92" width="72" height="44" fill="#E9F2EC" opacity=".9"/><path d="M22 40c-2 30-2 110 0 140" stroke="#fff" stroke-opacity=".25" stroke-width="6" stroke-linecap="round" fill="none"/></svg>
+   <div class="dots"><i></i><i></i><i></i></div>
+  </div>
+  <div class="pinfo">
+   <div class="nm"><span>Trail bottle 750ml</span><span>£64.00</span></div>
+   <div class="ds">Insulated steel. Keeps drinks cold for 24 hours.</div>
+   <div class="sw"><span class="on"><i style="background:#2e5e4e"></i>Pine</span><span><i style="background:#c9b79c"></i>Sand</span><span><i style="background:#2b2b2b"></i>Coal</span></div>
+  </div>
+  <div class="buy" id="buy">Buy now</div>
+  <div class="conf" id="conf" style="display:none">
+   <div class="tk"><svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"><path d="M56 132l44 44 100-100"/></svg></div>
+   <h2>Order confirmed</h2>
+   <p>Your Trail bottle is on its way.</p>
+   <div class="card">
+    <div class="kv"><span>Order</span><b>FC-20418</b></div>
+    <div class="kv"><span>Total</span><b>£64.00</b></div>
+    <div class="kv"><span>Paid by bank</span><b class="paid"><img src="portal/wordmark-navy.svg" alt="super."></b></div>
+   </div>
+   <div class="back">Continue shopping</div>
+  </div>
+ </section>
+
+ <div class="shade"></div>
+ <div class="sheet" id="pay"><div class="grab"></div>
+  <div class="top"><h3>Pay with</h3><b>£64.00</b></div>
+  <div class="opt on" id="oBank"><span class="ic" style="background:var(--ink)"><svg viewBox="0 0 256 256" fill="#fff"><path d="M24,104H48v64H32a8,8,0,0,0,0,16H224a8,8,0,0,0,0-16H208V104h24a8,8,0,0,0,4.19-14.82l-104-64a8,8,0,0,0-8.38,0l-104,64A8,8,0,0,0,24,104Zm40,0H96v64H64Zm80,0v64H112V104Zm48,64H160V104h32ZM128,41.39,203.74,88H52.26Z"/></svg></span><span class="tx">Pay by bank<small>Confirm in your banking app</small></span><span class="rd"></span></div>
+  <div class="opt" id="oLater"><span class="ic" style="background:var(--tealbg);color:#0e7d79"><svg viewBox="0 0 256 256" fill="currentColor"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm64-88a8,8,0,0,1-8,8H128a8,8,0,0,1-8-8V72a8,8,0,0,1,16,0v48h48A8,8,0,0,1,192,128Z"/></svg></span><span class="tx">Pay Later with Super Credit<small>Pay in 3 or pay later</small></span><span class="rd"></span></div>
+  <div class="opt" id="oCard"><span class="ic" style="background:var(--grey)"><svg viewBox="0 0 256 256" fill="currentColor"><path d="M224,48H32A16,16,0,0,0,16,64V192a16,16,0,0,0,16,16H224a16,16,0,0,0,16-16V64A16,16,0,0,0,224,48Zm0,16V88H32V64Zm0,128H32V104H224v88Zm-16-24a8,8,0,0,1-8,8H168a8,8,0,0,1,0-16h32A8,8,0,0,1,208,168Zm-64,0a8,8,0,0,1-8,8H120a8,8,0,0,1,0-16h16A8,8,0,0,1,144,168Z"/></svg></span><span class="tx">Card or digital wallet<small>Apple Pay, Google Pay</small></span><span class="logos"><img src="portal/brand/applepay.svg" alt="Apple Pay"><img src="portal/brand/googlepay.svg" alt="Google Pay"></span><span class="rd"></span></div>
+  <div class="btn" id="confirm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3H5a2 2 0 00-2 2v2M17 3h2a2 2 0 012 2v2M7 21H5a2 2 0 01-2-2v-2M17 21h2a2 2 0 002-2v-2M9 9v1M15 9v1M12 9v4h-1M9 16c1.7 1.3 4.3 1.3 6 0"/></svg><span>Confirm with Face ID</span></div>
+  <div class="by"><span>Powered by</span><img src="portal/wordmark-navy.svg" alt="super."><span>·</span><span class="fee">0% processing fees</span></div>
+ </div>
+
+ <div class="fid" id="fid">
+  <svg class="g" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3H5a2 2 0 00-2 2v2M17 3h2a2 2 0 012 2v2M7 21H5a2 2 0 01-2-2v-2M17 21h2a2 2 0 002-2v-2M9 9v1M15 9v1M12 9v4h-1M9 16c1.7 1.3 4.3 1.3 6 0"/></svg>
+  <svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/></svg>
+  <small>Face ID</small>
+ </div>
+ <div id="veil"></div>
+ <div id="tap"></div>
+</div>
+<script src="portal/engine.js"></script>
+<script src="portal/shop.js"></script>
+<script>
+(() => {
+  const { $, tap, press, lift, sheet } = Shop;
+  const pick = id => ['oBank', 'oLater', 'oCard'].forEach(o => $('#' + o).classList.toggle('on', o === id));
+  const reset = () => {
+    lift(); sheet('pay', false); pick('oBank'); $('#fid').classList.remove('on', 'done'); $('#conf').style.display = 'none';
+    $('#bagn').classList.remove('on'); $('#confirm span').textContent = 'Confirm with Face ID'; $('#veil').classList.remove('on');
+  };
+  const STEPS = [
+    [reset, 1700],
+    // The customer taps Buy now and Super's payment sheet opens in the app
+    [() => tap('#buy'), 600],
+    [() => { press(); $('#bagn').classList.add('on'); }, 350],
+    [() => { lift(); sheet('pay', true); }, 1500],
+    // They look at Pay Later, then keep Pay by bank
+    [() => tap('#oLater'), 600],
+    [() => { press(); pick('oLater'); }, 1100],
+    [() => tap('#oBank'), 600],
+    [() => { press(); pick('oBank'); }, 900],
+    // They confirm with Face ID
+    [() => tap('#confirm'), 600],
+    [() => { press(); }, 250],
+    [() => { lift(); $('#fid').classList.add('on'); }, 1300],
+    [() => { $('#fid').classList.add('done'); }, 900],
+    // Paid, and back on the shop's own order confirmation
+    [() => { $('#fid').classList.remove('on'); sheet('pay', false); }, 450],
+    [() => { $('#conf').style.display = ''; }, 3400],
+    [() => $('#veil').classList.add('on'), 260],
+  ];
+  const GROUPS = STEPS.map((s, n) => n < 8 ? 0 : n < 12 ? 1 : 2);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { reset(); sheet('pay', true); $('#tap').style.display = 'none'; return; }
+  Player(STEPS, GROUPS, { still: () => [Shop.TAP, $('.sheet'), $('.shade'), $('#fid')], settle: () => lift() });
+})();
+</script>
+</body>
+</html>

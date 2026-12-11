@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Super Mobile SDK: code sample</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Fira+Mono&display=swap" rel="stylesheet">
+<style>
+/* The code panel from the Mobile SDK draft: Swift and Kotlin, switching on their own or when a tab is clicked.
+   It fills the embed. Transparent outside the panel's rounded corners */
+html,body{margin:0;height:100%;background:transparent;overflow:hidden}
+*{box-sizing:border-box}
+.pn{position:absolute;inset:0;background:#14001f;border-radius:24px;overflow:hidden;display:flex;flex-direction:column;font-family:Poppins,system-ui,sans-serif}
+.tb{display:flex;align-items:center;gap:8px;padding:14px 20px;border-bottom:1px solid rgba(255,255,255,.08)}
+.tb button{all:unset;cursor:pointer;font-size:13px;font-weight:600;color:rgba(255,255,255,.6);padding:4px 12px;border-radius:8px;transition:background .2s,color .2s}
+.tb button.on{color:#fff;background:rgba(255,255,255,.12);font-weight:700}
+.tb button:focus-visible{outline:2px solid #30d7d1;outline-offset:2px}
+.dots{margin-left:auto;display:flex;gap:6px}.dots i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.14)}
+.cd{position:relative;flex:1}
+pre{position:absolute;inset:0;margin:0;padding:24px;font:14px/1.7 "Fira Mono",ui-monospace,monospace;color:#e6e4ec;white-space:pre;overflow:hidden;opacity:0;transform:translateY(6px);transition:opacity .35s,transform .35s}
+pre.on{opacity:1;transform:none}
+.k{color:#8f84d9}.c{color:#6e6a88}.t{color:#30d7d1}
+@media (max-width:420px){pre{font-size:12px;padding:18px}}
+@media (prefers-reduced-motion:reduce){pre{transition:none}}
+</style>
+</head>
+<body>
+<div class="pn">
+ <div class="tb" role="tablist"><button class="on" data-l="sw" role="tab">Swift</button><button data-l="kt" role="tab">Kotlin</button><span class="dots"><i></i><i></i><i></i></span></div>
+ <div class="cd">
+<pre class="on" id="sw"><span class="k">import</span> SuperPayments
+
+<span class="c">// 1. Create a payment session on your server</span>
+<span class="k">let</span> sheet = <span class="t">SuperPaymentSheet</span>(
+  sessionId: session.id,
+  appearance: .<span class="t">brand</span>(primary: .accent)
+)
+
+<span class="c">// 2. Present it natively</span>
+sheet.<span class="t">present</span>(from: <span class="k">self</span>) { result <span class="k">in</span>
+  <span class="k">switch</span> result {
+  <span class="k">case</span> .completed: showConfirmation()
+  <span class="k">case</span> .canceled:  <span class="k">break</span>
+  <span class="k">case</span> .failed(<span class="k">let</span> e): handle(e)
+  }
+}</pre>
+<pre id="kt"><span class="k">import</span> com.superpayments.sdk.<span class="t">SuperPaymentSheet</span>
+
+<span class="c">// 1. Create a payment session on your server</span>
+<span class="k">val</span> sheet = <span class="t">SuperPaymentSheet</span>(
+  sessionId = session.id,
+  appearance = <span class="t">Appearance</span>.brand(primary = R.color.accent)
+)
+
+<span class="c">// 2. Present it natively</span>
+sheet.<span class="t">present</span>(activity) { result <span class="k">-></span>
+  <span class="k">when</span> (result) {
+    <span class="k">is</span> Completed <span class="k">-></span> showConfirmation()
+    <span class="k">is</span> Canceled  <span class="k">-></span> Unit
+    <span class="k">is</span> Failed    <span class="k">-></span> handle(result.error)
+  }
+}</pre>
+ </div>
+</div>
+<script>
+(() => {
+  const btns = [...document.querySelectorAll('.tb button')];
+  const show = l => { btns.forEach(b => b.classList.toggle('on', b.dataset.l === l)); document.querySelectorAll('pre').forEach(p => p.classList.toggle('on', p.id === l)); };
+  let auto = !matchMedia('(prefers-reduced-motion: reduce)').matches, cur = 'sw';
+  btns.forEach(b => b.addEventListener('click', () => { auto = false; cur = b.dataset.l; show(cur); }));
+  setInterval(() => { if (auto) { cur = cur === 'sw' ? 'kt' : 'sw'; show(cur); } }, 4500);
+})();
+</script>
+</body>
+</html>
