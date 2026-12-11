@@ -13,7 +13,8 @@
    TYPE: Poppins. LAYOUT: card centred; the pointer from the phone demos does the tapping */
 :root{--eclipse:#1E0032;--nebula:#5C4BBC;--nebula-100:#EFEAF9;--nebula-700:#49399A;--comet:#30D7D1;--comet-700:#1C8C87;--cloud:#F5F4F7;--n200:#E6E4EC;--n300:#D4D1DE;--n500:#66627F;--hair:#ECE9F2}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%}
+html,body{margin:0;height:100%;overflow:hidden}
+.wrap{transform-origin:50% 50%}
 body{font-family:Poppins,system-ui,sans-serif;color:var(--eclipse);-webkit-font-smoothing:antialiased;display:grid;place-items:center;padding:24px;
   background:radial-gradient(60% 55% at 12% 8%,rgba(48,215,209,.28),transparent 70%),radial-gradient(55% 50% at 92% 18%,rgba(92,75,188,.22),transparent 70%),radial-gradient(60% 50% at 70% 100%,rgba(255,176,0,.12),transparent 70%),var(--cloud)}
 body.embed{background:transparent;padding:24px 28px 40px}
@@ -175,7 +176,7 @@ td b.roll{color:var(--nebula)}
     ind.style.width = b.offsetWidth + 'px'; ind.style.transform = `translateX(${b.offsetLeft - 5}px)`; bs.forEach((x, i) => x.classList.toggle('on', i === years - 1)); };
   const setAmount = () => { $('amtv').textContent = gbp(amount); const a = $('amt'); a.classList.add('bump'); setTimeout(() => a.classList.remove('bump'), 180); };
   const pointAt = el => { const r = el.getBoundingClientRect(), w = wrap.getBoundingClientRect(), on = tap.classList.contains('on');
-    if (!on) tap.style.transition = 'none'; tap.style.left = (r.left - w.left + r.width / 2) + 'px'; tap.style.top = (r.top - w.top + r.height / 2) + 'px';
+    if (!on) tap.style.transition = 'none'; tap.style.left = ((r.left - w.left + r.width / 2) / FIT) + 'px'; tap.style.top = ((r.top - w.top + r.height / 2) / FIT) + 'px';
     if (!on) { tap.offsetWidth; tap.style.transition = ''; tap.classList.add('on'); } };
   const press = async (el, then) => { tap.classList.remove('press'); tap.offsetWidth; tap.classList.add('press'); el.classList.add('down'); then && then(); await wait(160); el.classList.remove('down'); };
   const view = id => document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === id));
@@ -201,8 +202,17 @@ td b.roll{color:var(--nebula)}
       tap.classList.remove('on'); view('v-done'); await wait(3400);
     }
   };
-  addEventListener('resize', setTerm);
-  const go = () => { reset(); loop(); };
+  // Fit the card inside the frame, so the embed never scrolls: scale down when the frame is shorter than the card
+  let FIT = 1;
+  const fit = () => {
+    const cs = getComputedStyle(document.body);
+    const room = innerHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    const h = wrap.offsetHeight;
+    FIT = h > room && room > 0 ? Math.max(0.5, room / h) : 1;
+    wrap.style.transform = FIT < 1 ? `scale(${FIT})` : '';
+  };
+  fit(); addEventListener('resize', () => { setTerm(); fit(); });
+  const go = () => { fit(); reset(); loop(); };
   document.fonts && document.fonts.ready ? document.fonts.ready.then(go) : addEventListener('load', go);
 }
 </script>
