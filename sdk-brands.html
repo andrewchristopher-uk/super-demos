@@ -8,11 +8,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* Three fictional shops, each with Super's payment sheet in its own colours, fonts and corners.
-   Drawn at 600 x 440 and scaled to fit the embed. Transparent, so it sits on the section's background */
+   Drawn at 600 x 340 and scaled to fit the embed. Transparent, so it sits on the section's background */
 html,body{margin:0;height:100%;background:transparent;overflow:hidden;font-family:Poppins,system-ui,sans-serif;color:#1e0032;-webkit-font-smoothing:antialiased}
 *{box-sizing:border-box}
-#cv{position:absolute;left:50%;top:50%;width:600px;height:440px;transform-origin:50% 50%}
-.sh{position:absolute;bottom:20px;display:flex;flex-direction:column;gap:10px;transition:transform .5s cubic-bezier(.2,.8,.2,1),box-shadow .5s}
+#cv{position:absolute;left:50%;top:50%;width:600px;height:340px;transform-origin:50% 50%}
+.sh{position:absolute;bottom:30px;display:flex;flex-direction:column;gap:10px;transition:transform .5s cubic-bezier(.2,.8,.2,1),box-shadow .5s}
 .sh .nm{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;margin-bottom:2px}
 .op{min-height:50px;padding:0 14px;display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;transition:border-color .25s,background .25s}
 .op span{flex:1;display:flex;flex-direction:column;line-height:17px}.op small{font-weight:400;font-size:11px}
@@ -27,7 +27,7 @@ html,body{margin:0;height:100%;background:transparent;overflow:hidden;font-famil
 #a .op.on{border:2px solid #1b5e20}#a .op.on i{border:5px solid #1b5e20}
 #a .pay{border-radius:12px;background:#1b5e20;color:#fff}
 /* Halcyon: black, square, capitals */
-#b{left:209px;width:182px;bottom:64px;background:#121212;color:#fff;border-radius:28px;padding:20px;box-shadow:0 24px 56px rgba(30,0,50,.22);z-index:2}
+#b{left:209px;width:182px;bottom:74px;background:#121212;color:#fff;border-radius:28px;padding:20px;box-shadow:0 24px 56px rgba(30,0,50,.22);z-index:2}
 #b .nm{font-size:12px;letter-spacing:.22em}#b .nm b{width:13px;height:13px;border:2px solid #fff;transform:rotate(45deg)}
 #b .op{border-radius:4px;border:1px solid #444;font-size:12px;letter-spacing:.04em}#b .op small{color:rgba(255,255,255,.7);letter-spacing:0}#b .op i{border:1px solid #666}
 #b .op.on{border:2px solid #fff}#b .op.on i{border:5px solid #fff}
@@ -60,7 +60,7 @@ html,body{margin:0;height:100%;background:transparent;overflow:hidden;font-famil
 <script>
 (() => {
   const cv = document.getElementById('cv');
-  const fit = () => { const s = Math.min(innerWidth / 600, innerHeight / 440); cv.style.transform = `translate(-50%,-50%) scale(${s})`; };
+  const fit = () => { const s = Math.min(innerWidth / 600, innerHeight / 340) * 0.9; cv.style.transform = `translate(-50%,-50%) scale(${s})`; };
   addEventListener('resize', fit); fit();
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const wait = ms => new Promise(r => setTimeout(r, ms));
