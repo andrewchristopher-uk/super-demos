@@ -33,7 +33,7 @@ h1{margin:0 0 24px;text-align:center;font-size:32px;line-height:44.8px;font-weig
 .amt.bump span{transform:scale(1.04)}
 .terms{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:20px 0 26px;padding:5px;border-radius:16px;background:var(--cloud)}
 .terms .ind{position:absolute;top:5px;bottom:5px;left:5px;border-radius:12px;background:var(--eclipse);transition:transform .45s cubic-bezier(.3,.9,.2,1);z-index:0}
-.terms b{position:relative;z-index:1;height:40px;display:grid;place-items:center;font-size:14px;line-height:21px;font-weight:600;color:var(--eclipse);transition:color .3s}
+.terms b{position:relative;z-index:1;height:40px;white-space:nowrap;display:grid;place-items:center;font-size:14px;line-height:21px;font-weight:600;color:var(--eclipse);transition:color .3s}
 .terms b.on{color:#fff}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 th{font-size:14px;line-height:21px;font-weight:400;color:var(--n500);padding:0 0 12px;text-align:center}
@@ -91,7 +91,8 @@ td b.roll{color:var(--nebula)}
 #tap.on{opacity:1;transform:scale(1)}
 #tap.press{animation:press .4s ease}
 @keyframes press{40%{transform:scale(.8)}100%{transform:scale(1)}}
-@media (max-width:520px){body{padding:12px}body.embed{padding:12px 12px 28px}.card{padding:32px 16px 24px;border-radius:24px}.rows{padding:4px 14px}h1{font-size:20px;line-height:28px;letter-spacing:-.6px}.amount{grid-template-columns:52px 1fr 52px;gap:10px}.step{height:56px}.amt{height:68px;font-size:30px;line-height:42px;letter-spacing:-.9px}.terms{gap:2px}}
+@media (max-width:360px){.terms b{font-size:11px;letter-spacing:-.3px}}
+@media (max-width:520px){body{padding:12px}body.embed{padding:12px 12px 28px}.card{padding:32px 16px 24px;border-radius:24px}.rows{padding:4px 14px}h1{font-size:20px;line-height:28px;letter-spacing:-.6px}.amount{grid-template-columns:52px 1fr 52px;gap:10px}.step{height:56px}.amt{height:68px;font-size:30px;line-height:42px;letter-spacing:-.9px}.terms{gap:2px}.terms b{font-size:12px;letter-spacing:-.2px}}
 </style>
 </head>
 <body>
