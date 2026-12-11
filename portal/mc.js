@@ -30,7 +30,7 @@ const deskPage = () => `<div class="pt pd mc">${side()}
 const newRow = () => drow(NEW, 'newcur');
 
 // The Add currency form, drawn from its state, so each step of the demo is one change
-const CURS = ['EUR', 'AUD', 'CAD', 'JPY'], CTYS = ['Ireland', 'France', 'Germany', 'Netherlands'];
+const CURS = ['EUR', 'AUD', 'CAD', 'SGD'], CTYS = ['Ireland', 'France', 'Germany', 'Netherlands'];
 const sel = (id, label, open, opts, ph) => `<span class="dd msel" id="${id}"><span class="sel op">${label ? label : `<span style="color:var(--ph);font-weight:400">${ph}</span>`}${ic('CaretDown', 12)}</span>${open ? `<span class="opts op"><span class="hdr">${label || ph}${ic('CaretUp', 12)}</span>${opts.map((o, i) => `<span class="o" data-o="${i}">${o}</span>`).join('')}</span>` : ''}</span>`;
 const radio = (on, t, id) => `<span class="rad${on ? ' on' : ''}" id="${id}"><i></i>${t}</span>`;
 const field = (id, label, v, car) => `<div class="lbl">${label}</div><div class="in" id="${id}"${car ? ' style="border-color:var(--navy)"' : ''}><span class="grow">${v || (car ? '' : '<span class="ph">Placeholder...</span>')}${car ? '<i class="caret" style="display:inline-block;vertical-align:-3px;margin-left:1px"></i>' : ''}</span></div>`;
