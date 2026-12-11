@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Super Mobile SDK: Pay Later</title>
+<!-- Super's real mobile checkout, from Figma "Web Payments Nova" › Mobile payments / Sep 2026 › 1.1 Checkout - Credit.
+     The shopper opens Pay Later, then Pay in 3, and sees the 3 payments before they pay -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&family=Roboto:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="portal/sdkco.css">
+</head>
+<body>
+<div id="scr">
+ <div id="pg"></div>
+ <div id="veil"></div>
+ <div id="tap"></div>
+</div>
+<script src="portal/sdkco.js"></script>
+<script>SdkCo.mount(false);</script>
+<script src="portal/engine.js"></script>
+<script src="portal/shop.js"></script>
+<script>
+(() => {
+  const { $, tap, press, lift } = Shop;
+  const later = $('#later'), in3 = $('#in3');
+  const reset = () => { lift(); later.classList.remove('open'); in3.classList.remove('open'); SdkCo.scrollTo(null); $('#veil').classList.remove('on'); };
+  const STEPS = [
+    [reset, 1800],
+    // The shopper opens Pay Later and reads the plan
+    [() => tap(later, .3, .5), 650],
+    [() => { press(); later.classList.add('open'); }, 300],
+    [() => { lift(); SdkCo.scrollTo(later, 120); }, 2600],
+    // They switch to Pay in 3 and see the 3 payments
+    [() => tap(in3, .3, .2), 650],
+    [() => { press(); later.classList.remove('open'); in3.classList.add('open'); }, 300],
+    [() => { lift(); SdkCo.scrollTo(in3, 150); }, 3600],
+    [() => $('#veil').classList.add('on'), 300],
+  ];
+  const GROUPS = STEPS.map((s, n) => n < 4 ? 0 : 1);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { reset(); in3.classList.add('open'); SdkCo.scrollTo(in3, 150); $('#tap').style.display = 'none'; return; }
+  Player(STEPS, GROUPS, { still: () => [Shop.TAP, $('#pg'), later, in3] , settle: () => lift() });
+})();
+</script>
+</body>
+</html>

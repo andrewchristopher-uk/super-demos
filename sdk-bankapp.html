@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Super Mobile SDK: pay by bank app</title>
+<!-- Super's real mobile checkout, from Figma "Web Payments Nova" › Mobile payments / Sep 2026 › 1.4 Checkout - Open Banking.
+     The shopper chooses Bank app, picks HSBC, and is asked to approve the payment in their banking app -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&family=Roboto:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="portal/sdkco.css">
+</head>
+<body>
+<div id="scr">
+ <div id="pg"></div>
+ <div id="veil"></div>
+ <div id="tap"></div>
+</div>
+<script src="portal/sdkco.js"></script>
+<script>SdkCo.mount(true);</script>
+<script src="portal/engine.js"></script>
+<script src="portal/shop.js"></script>
+<script>
+(() => {
+  const { $, tap, press, lift } = Shop;
+  const bank = $('#bank'), hsbc = $('.bc[data-b="HSBC"]');
+  const sheet = on => { $('.shd').classList.toggle('on', on); $('.ap-sh').classList.toggle('on', on); };
+  const reset = () => {
+    lift(); sheet(false); bank.classList.remove('open', 'pickst', 'chosenst'); hsbc.classList.remove('hit');
+    $('.go').classList.remove('p'); SdkCo.scrollTo(null); $('#veil').classList.remove('on');
+  };
+  const STEPS = [
+    [reset, 1800],
+    // The shopper chooses Bank app and the list of banks opens
+    [() => tap(bank, .3, .5), 650],
+    [() => { press(); bank.classList.add('open', 'pickst'); }, 300],
+    [() => { lift(); SdkCo.scrollTo(bank, 150); }, 1500],
+    // They pick HSBC
+    [() => tap(hsbc), 650],
+    [() => { press(); hsbc.classList.add('hit'); }, 450],
+    [() => { lift(); bank.classList.remove('pickst'); bank.classList.add('chosenst'); SdkCo.scrollTo(bank, 300); }, 2000],
+    // Super asks them to approve the payment in their HSBC app
+    [() => sheet(true), 1500],
+    [() => tap('.ap-sh .go'), 650],
+    [() => { press(); $('.ap-sh .go').classList.add('p'); }, 220],
+    [() => $('.ap-sh .go').classList.remove('p'), 1800],
+    [() => { lift(); $('#veil').classList.add('on'); }, 300],
+  ];
+  const GROUPS = STEPS.map((s, n) => n < 4 ? 0 : n < 7 ? 1 : 2);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { reset(); bank.classList.add('open', 'chosenst'); SdkCo.scrollTo(bank, 300); $('#tap').style.display = 'none'; return; }
+  Player(STEPS, GROUPS, { still: () => [Shop.TAP, $('#pg'), $('.shd'), $('.ap-sh')], settle: () => lift() });
+})();
+</script>
+</body>
+</html>
